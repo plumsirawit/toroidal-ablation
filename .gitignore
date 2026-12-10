@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+outputs/
+results/**/checkpoints/
+.test_cache/
+*.tmp

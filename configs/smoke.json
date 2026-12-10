@@ -1,0 +1,15 @@
+{
+  "d": 32,
+  "k_values": [0, 16, 32],
+  "base_width": 128,
+  "depth": 3,
+  "learning_rate": 0.003,
+  "weight_decay": 0.01,
+  "batch_size": 256,
+  "log_every": 200,
+  "budget_flops": 200000000000,
+  "split_seed": 61297,
+  "seeds": [1024],
+  "tasks": ["modular", "integer"],
+  "save_checkpoints": false
+}
