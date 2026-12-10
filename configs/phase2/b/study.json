@@ -1,0 +1,30 @@
+{
+  "tasks": ["B-add", "B-nc"],
+  "groups": ["R3", "H3", "R5", "H3xR2", "H5"],
+  "seeds": [1103, 1129, 1151, 1187, 1223, 1277, 1301, 1327, 1361, 1409, 1453, 1483],
+  "vocabulary_seed": 241210,
+  "split_seed": 240611,
+  "probe_seed": 241212,
+  "probe_pairs": 64,
+  "depth": 3,
+  "width": 128,
+  "batch_size": 256,
+  "steps": 30000,
+  "log_every": 200,
+  "milestones": [0, 1000, 3000, 5000, 10000, 20000, 30000],
+  "precision": "fp32",
+  "lr": 0.003,
+  "betas": [0.9, 0.999],
+  "eps": 1e-8,
+  "weight_decay": 0.0,
+  "practical_gain": 0.05,
+  "family_size": 6,
+  "diagnostic": {
+    "train_accuracy_threshold": 0.8,
+    "euclidean_validation_accuracy_threshold": 0.5,
+    "seeds": 4,
+    "width": 512,
+    "steps": 100000,
+    "additional_milestones": [50000, 75000, 100000]
+  }
+}

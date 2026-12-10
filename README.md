@@ -186,3 +186,12 @@ The controller publishes the regenerated report in the current checkout.
 Use a separate checkout when preserving the existing report there. The
 separate archive intervention requires the original Attempt 2 files at the
 path used in the controller.
+
+## Phase II Branch B
+
+[PHASE2.md](PHASE2.md) and [PHASE2_BRANCH_B.md](PHASE2_BRANCH_B.md) specify
+the contractible Lie group study. Its dedicated entry point is
+`python -m toroidal.phase2.b`.
+The [implementation record](notes/phase2/b/IMPLEMENTATION.md) covers
+correctness, execution and archive retrieval. See the
+[Branch B report](REPORT-PHASE2-B.md) for status and results.
