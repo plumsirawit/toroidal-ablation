@@ -71,6 +71,8 @@ def index_grid(root, directory, category, rows, frozen):
             assert saved["split_hash"]==frozen["data"]["partitions"]["train"]["hashes"]["pairs"]
             assert saved["batch_hash"]==frozen["batch_hashes"][str(spec["seed"])][str(saved["spec"]["steps"])]
             assert sum(p.numel() for p in saved["model"].values())==spec["parameter_count"]
+            assert (path.parents[1]/saved["best_path"]).is_file()
+            assert saved["best_step"] <= step
             verify_moments(saved,step,config)
             roles=[]
             if step==0:
@@ -84,7 +86,9 @@ def index_grid(root, directory, category, rows, frozen):
                     roles.append("best-validation")
             relative=str(path.relative_to(root))
             index.append({"cohort":category,**{key:spec[key] for key in ("run_id","task","group","d","seed","width")},
-                          "step":step,"attempt":path.parents[1].name,"roles":";".join(roles or ["archived"]),
+                          "step":step,"attempt":path.parents[1].name,
+                          "attempt_status":read_json(path.parents[1]/"status.json")["state"],
+                          "roles":";".join(roles or ["archived"]),
                           "weights_path":relative,"optimizer_path":relative,"rng_path":relative,
                           "bytes":path.stat().st_size,"sha256":file_hash(path),"resume_available":True})
     return index,curves,status
@@ -177,7 +181,7 @@ def diagnostic_rows(curves, rows, cohort, primary_steps):
     return output
 
 
-def figures(out, config, rows, curve, estimates, mechanics):
+def figures(out, config, rows, curve, estimates, mechanics, capacity=()):
     order=config["groups"]
     def save(pdf,fig):
         fig.tight_layout()
@@ -221,7 +225,7 @@ def figures(out, config, rows, curve, estimates, mechanics):
             ax.legend(frameon=False,fontsize=7)
         save(pdf,fig)
     with PdfPages(out/"learning_and_mechanism.pdf") as pdf:
-        for compute in (False,True):
+        for compute,metric in ((False,"loss"),(True,"loss"),(False,"accuracy")):
             fig,axes=plt.subplots(2,2,figsize=(10,6))
             for i,task in enumerate(config["tasks"]):
                 for j,split in enumerate(("train","validation")):
@@ -230,11 +234,12 @@ def figures(out, config, rows, curve, estimates, mechanics):
                         series=[curve[r["run_id"]] for r in rows if r["task"]==task and r["group"]==g]
                         if series:
                             x=[r["estimated_flops"]/1e9 if compute else r["step"] for r in series[0]]
-                            m=np.asarray([[r[split]["loss"] for r in seq] for seq in series])
+                            m=np.asarray([[r[split][metric] for r in seq] for seq in series])
                             axis.plot(x,m.mean(axis=0),label=g,color=COLORS[g],lw=1)
                             axis.fill_between(x,*np.quantile(m,[.25,.75],axis=0),color=COLORS[g],alpha=.1)
                     axis.set(xlabel="Estimated train GFLOPs" if compute else "Optimizer updates",
-                             ylabel=f"{split.title()} loss (nats)",title=task if j==0 else "")
+                             ylabel=f"{split.title()} loss (nats)" if metric=="loss" else f"{split.title()} joint accuracy",
+                             title=task if j==0 else "")
                     axis.legend(frameon=False,ncol=2,fontsize=7)
             save(pdf,fig)
         fields=("stage_0_bilinear_central_rms","stage_3_bilinear_central_rms",
@@ -252,6 +257,22 @@ def figures(out, config, rows, curve, estimates, mechanics):
                         axis.plot(sorted(values),[mean(values[k]) for k in sorted(values)],color=COLORS[g],label=g)
                 axis.set(title=task,xlabel="Optimizer updates",ylabel=field.replace("_"," "))
                 axis.legend(frameon=False,ncol=2,fontsize=7)
+            save(pdf,fig)
+    if capacity:
+        with PdfPages(out/"capacity_and_horizon.pdf") as pdf:
+            fig,axes=plt.subplots(1,2,figsize=(9,4))
+            for ax,task in zip(axes,config["tasks"],strict=True):
+                for group in ("R3","H3"):
+                    for width in (config["width"],config["diagnostic"]["width"]):
+                        matching=[r for r in capacity if (r["task"],r["group"],r["width"])==(task,group,width)]
+                        for j,seed in enumerate(sorted({r["seed"] for r in matching})):
+                            seq=sorted((r for r in matching if r["seed"]==seed),key=lambda r:r["step"])
+                            ax.plot([r["step"] for r in seq],[r["validation_joint_accuracy"] for r in seq],
+                                    marker=".",color=COLORS[group],alpha=.65,ls="-" if width==128 else "--",
+                                    label=f"{group}, width {width}" if j==0 else None)
+                ax.set(title=task,xlabel="Optimizer updates",ylabel="Validation joint accuracy")
+                if ax.lines:
+                    ax.legend(frameon=False,fontsize=7)
             save(pdf,fig)
 
 
@@ -326,8 +347,10 @@ def reports(out, frozen, audit, rows, estimates, gate, capacity, intervention, a
         "Vocabulary and component maps are frozen, with an exact known-coordinate oracle for each task. "
         "Uniform joint chance is 0.137% for B-add and 0.049% for B-nc. These are uniform-guess references."
     )
-    diagnostics=["| Task | Width | Group | Seeds | 30k validation joint | 100k validation joint |",
-                 "|---|---:|---|---:|---:|---:|"]
+    diagnostics=["| Task | Width | Group | Seeds | 30k validation joint | 100k train joint | 100k validation joint |",
+                 "|---|---:|---|---:|---:|---:|---:|"]
+    fit_context=[]
+    cap_config=config["diagnostic"]
     for task,info in gate["gate"].items():
         if info["triggered"]:
             for width in (config["width"],config["diagnostic"]["width"]):
@@ -337,7 +360,19 @@ def reports(out, frozen, audit, rows, estimates, gate, capacity, intervention, a
                     start=[r for r in subset if r["step"]==config["steps"]]
                     diagnostics.append(f"| {task} | {width} | {group} | {len(last)} | "
                                        f"{percentage(mean_field(start,'validation_joint_accuracy')) if start else '—'} | "
+                                       f"{percentage(mean_field(last,'train_joint_accuracy')) if last else '—'} | "
                                        f"{percentage(mean_field(last,'validation_joint_accuracy')) if last else '—'} |")
+            wide=[r for r in capacity if (r["task"],r["width"],r["step"]) ==
+                  (task,cap_config["width"],cap_config["steps"])]
+            euclidean=[r for r in wide if r["group"]=="R3"]
+            if euclidean and mean_field(euclidean,"validation_joint_accuracy") < cap_config["euclidean_validation_accuracy_threshold"]:
+                fit_context.append(f"The {task} width-512 Euclidean diagnostic remained below 50% mean joint "
+                                   "validation accuracy at 100,000 updates. Results for this task should be read "
+                                   "in the context of that weak baseline.")
+            if wide and all(r["train_joint_accuracy"] < cap_config["train_accuracy_threshold"] for r in wide):
+                fit_context.append(f"All {task} width-512 seeds remained below 80% joint training accuracy. "
+                                   "The bounded diagnostic leaves this benchmark uninformative about practical performance "
+                                   "with adequately fitted models.")
     mechanisms=["| Task | Group | Mean loss increase when brackets are removed | Exact prediction agreement |",
                 "|---|---|---:|---:|"]
     for task in config["tasks"]:
@@ -387,6 +422,8 @@ first four seeds, and the 100,000-step horizon. The width-512 checkpoints at
 from the original 30,000-step optimizer state.
 
 {capacities}
+
+{" ".join(fit_context)}
 
 Skipped continuations due to unavailable primary checkpoints total {len(gate['skipped_continuations'])}.
 The diagnostic cohorts contributed {audit['diagnostic_failed']} recorded failures.
@@ -483,7 +520,7 @@ def main():
     runs=evaluation["runs"]
     rows=flatten(runs)
     estimates,pairs=contrasts(rows,frozen["config"])
-    figures(out,frozen["config"],rows,curves,estimates,mechanics)
+    figures(out,frozen["config"],rows,curves,estimates,mechanics,capacity)
     alignment,concentration,intervention=measure(root,frozen,runs)
     tables={"checkpoint-index":index,"status":status,"per_run":rows,"contrasts":estimates,
             "paired_seeds":pairs,"capacity":capacity,"mechanics":mechanics,
