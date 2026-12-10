@@ -18,6 +18,7 @@ from toroidal.attempt2.analyze import write_csv
 from toroidal.data import examples
 from toroidal.model import periodic_features
 from .analyze import read_curve
+from .model import degree_block
 from .protocol import create_model, read_json, write_json
 from .runner import packet, step_path
 
@@ -106,35 +107,42 @@ def phase_probe(train,validation,yt,yv,classes,circular,task):
     counts=np.bincount(yt,minlength=classes)
     if circular:
         z=np.exp(2j*np.pi*train)
-        center=np.array([z[yt==label].mean() for label in range(classes)])
+        by_label=(np.bincount(yt,weights=z.real,minlength=classes)
+                  +1j*np.bincount(yt,weights=z.imag,minlength=classes))
+        center=by_label/counts
         direction=np.angle(center)/(2*np.pi)
         distance=np.abs(wrap(validation[:,None]-direction))
         errors=distance[np.arange(len(yv)),yv]
         separation=np.abs(wrap(direction[:,None]-direction))
-        coherence=float(np.abs(center).mean())
+        concentration=np.abs(center)
+        validation_z=np.exp(2j*np.pi*validation)
+        validation_counts=np.bincount(yv,minlength=classes)
+        validation_resultant=(np.bincount(yv,weights=validation_z.real,minlength=classes)
+                              +1j*np.bincount(yv,weights=validation_z.imag,minlength=classes))
+        validation_concentration=np.divide(abs(validation_resultant),validation_counts,
+                                           out=np.full(classes,np.nan),where=validation_counts!=0)
     else:
         direction=np.bincount(yt,weights=train,minlength=classes)/counts
         distance=np.abs(validation[:,None]-direction)
         errors=distance[np.arange(len(yv)),yv]
         separation=abs(direction[:,None]-direction)
-        coherence=None
+        concentration=validation_concentration=np.full(classes,np.nan)
     info={"nearest_train_prototype_validation_accuracy":float((distance.argmin(axis=1)==yv).mean()),
           "validation_error_median":float(np.median(errors)),
           "validation_error_p95":float(np.quantile(errors,.95)),
           "centroid_separation_median":float(np.median(separation[np.triu_indices(classes,1)])),
-          "train_class_phase_concentration":coherence,
+          "train_class_phase_concentration":float(concentration.mean()) if circular else None,
           "validation_phase_concentration":float(abs(np.exp(2j*np.pi*validation).mean())) if circular else None,
           "ideal_train_frequency":None,"ideal_phase_validation_error_median":None,
           "ideal_phase_validation_fraction_within_half_gap":None}
     if circular and task=="modular":
-        by_label=(np.bincount(yt,weights=z.real,minlength=97)+1j*np.bincount(yt,weights=z.imag,minlength=97))
         scores=fft.fft(by_label)
         frequency=int(abs(scores[1:]).argmax())+1
         offset=np.angle(scores[frequency])/(2*np.pi)
         ideal_error=abs(wrap(validation-frequency*yv/97-offset))
         info.update(ideal_train_frequency=frequency,ideal_phase_validation_error_median=float(np.median(ideal_error)),
                     ideal_phase_validation_fraction_within_half_gap=float((ideal_error<=1/(2*97)).mean()))
-    return info,direction
+    return info,direction,concentration,validation_concentration,errors
 
 
 def inspect_checkpoint(root,out,run,config,split,step):
@@ -151,21 +159,23 @@ def inspect_checkpoint(root,out,run,config,split,step):
         dense=torch.linspace(0 if run["k"] else -1.,1.,config["interpretability"]["phase_grid"],
                              dtype=torch.float64).unsqueeze(-1)
         dense_read=model.decoder(periodic_features(dense,model.k)).argmax(-1)
-    rows, centers=[],[]
+    rows, centers, concentrations, validation_concentrations, errors_by_example=[],[],[],[],[]
     for layer,(a,b) in enumerate(zip(x,y,strict=True)):
-        stats,center=phase_probe(a.numpy()[:,0],b.numpy()[:,0],train[1].numpy(),validation[1].numpy(),
-                                 run["classes"],bool(run["k"]),run["task"])
+        stats,center,concentration,validation_concentration,residuals=phase_probe(
+            a.numpy()[:,0],b.numpy()[:,0],train[1].numpy(),validation[1].numpy(),run["classes"],bool(run["k"]),run["task"])
         rows.append({"run_id":run["run_id"],"task":run["task"],"arm":run["arm"],"seed":run["seed"],
                      "step":step,"state_layer":layer,"map_degrees":degrees,"validation_classes_used":max_class.unique().numel(),
                      "dense_decoder_classes_used":dense_read.unique().numel(),"classifier_weight_norm":model.decoder.weight.norm().item(),
                      **stats})
         centers.append(center)
+        concentrations.append(concentration)
+        validation_concentrations.append(validation_concentration)
+        errors_by_example.append(residuals)
     inputs=dense.detach().requires_grad_()
     states=model.states(inputs,degrees)
     mapped,derivatives,errors=[],[],[]
     for i,block in enumerate(model.blocks):
         if run["k"]:
-            from .model import degree_block
             value=degree_block(block,inputs,degrees[i])
             shift_error=(degree_block(block,inputs+1,degrees[i])-value-degrees[i]).abs().max().item()
         else:
@@ -177,15 +187,20 @@ def inspect_checkpoint(root,out,run,config,split,step):
     composed=states[-1]
     derivative=torch.autograd.grad(composed.sum(),inputs)[0].numpy()[:,0]
     composed_shift=(model.states(inputs+1,degrees)[-1]-composed-np.prod(degrees)).abs().max().item() if run["k"] else None
-    assert not run["k"] or max(*errors,composed_shift) < 1e-7
+    max_shift_error=max(*errors,composed_shift) if run["k"] else None
     arrays={"grid":dense.numpy()[:,0],"layer_lifts":mapped,"layer_derivatives":derivatives,
             "composed_lift":composed.detach().numpy()[:,0],"composed_derivative":derivative,
             "centroids":np.stack(centers),"validation_states":np.stack([item.numpy()[:,0] for item in y]),
+            "train_class_concentrations":np.stack(concentrations),
+            "validation_class_concentrations":np.stack(validation_concentrations),
+            "validation_prototype_errors":np.stack(errors_by_example),
             "validation_labels":validation[1].numpy(),"dense_decoder_classes":dense_read.numpy()}
     name=f"{run['run_id']}-step{step:05d}.npz"
     np.savez_compressed(out/name,**arrays)
     for row in rows:
         row.update(dense_archive=name,composed_lift_error=composed_shift,
+                   maximum_lift_error=max_shift_error,
+                   lift_error_within_tolerance=max_shift_error < 1e-7 if run["k"] else None,
                    composed_expansion_max=float(abs(derivative).max()),composed_negative_fraction=float((derivative < 0).mean()),
                    composed_near_flat_fraction=float((abs(derivative)<.01).mean()))
     return rows,arrays
@@ -220,7 +235,7 @@ def search_pages(root,out,runs,spectra):
     for row in spectra:
         if row["arm"]=="S00" and row["table"]=="A":
             covariance[row["run_id"]].append(row)
-    rows=[]
+    rows,timing=[],[]
     with PdfPages(out/"degree_selection.pdf") as pdf:
         for run in runs:
             if not run["learned"]:
@@ -228,14 +243,24 @@ def search_pages(root,out,runs,spectra):
             folder=root/"runs"/run["run_id"]
             curve=read_curve(folder/run["curve_path"])
             steps=[p["step"] for p in curve]
+            spec=sorted(covariance[run["run_id"]],key=lambda r:r["step"])
+            first_harmonic=next((r for r in spec if r["p_shared_max"]<=.05),None)
             fig,axes=plt.subplots(4,3,figsize=(11,9))
             for layer in range(3):
                 p=np.asarray([a["selection"]["probabilities"][layer] for a in curve])
+                entropy=[a["selection"]["entropy"][layer] for a in curve]
                 axes[layer,0].imshow(p.T,aspect="auto",origin="lower",extent=(steps[0],steps[-1],-4.5,4.5),
                                      cmap="viridis",vmin=0,vmax=1)
                 axes[layer,0].set(ylabel=f"Layer {layer+1} degree",title="Probability" if not layer else "")
-                axes[layer,2].plot(steps,[a["selection"]["entropy"][layer] for a in curve],lw=.9)
+                axes[layer,2].plot(steps,entropy,lw=.9)
                 axes[layer,2].set(ylabel="Entropy (nats)",title="Entropy" if not layer else "")
+                timing.append({"run_id":run["run_id"],"task":run["task"],"seed":run["seed"],"layer":layer+1,
+                               "first_entropy_below_half_nat":next((s for s,h in zip(steps,entropy) if h < .5),None),
+                               "terminal_entropy":entropy[-1],
+                               "terminal_map_degree":int(p[-1].argmax())-4,
+                               "first_shared_harmonic_step":first_harmonic["step"] if first_harmonic else None,
+                               "first_shared_h":first_harmonic["shared_h"] if first_harmonic else None,
+                               "first_shared_r":first_harmonic["shared_r"] if first_harmonic else None})
             for path in sorted((folder/run["attempt"]/"trajectory").glob("*.npz")):
                 with np.load(path) as chunk:
                     m,chosen,L,point=chunk["degrees"],chunk["layer"],chunk["conditional_losses"],int(chunk["step"][-1])
@@ -258,7 +283,6 @@ def search_pages(root,out,runs,spectra):
                 zeros=[r for r in rows if r["run_id"]==run["run_id"] and r["layer"]==layer+1 and r["degree"]==0]
                 axes[3,1].plot([r["step"] for r in zeros],[r["draw_frequency"] for r in zeros],lw=.7)
             axes[3,1].set(ylabel="Empirical degree-zero fraction")
-            spec=sorted(covariance[run["run_id"]],key=lambda r:r["step"])
             if spec:
                 axes[3,2].plot([r["step"] for r in spec],[r["shared"] for r in spec],marker=".",lw=.8)
                 axes[3,2].set(ylabel="Shared harmonic coherence",ylim=(0,1))
@@ -269,6 +293,7 @@ def search_pages(root,out,runs,spectra):
             pdf.savefig(fig)
             plt.close(fig)
     write_csv(out/"degree_interval_profiles.csv",rows)
+    write_csv(out/"degree_timing.csv",timing)
 
 
 def main():

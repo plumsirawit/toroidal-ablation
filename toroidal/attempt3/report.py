@@ -103,6 +103,9 @@ def mechanism_text(out, per_run):
             if r["step"]==terminal_steps.get(r["run_id"]) and r["task"]=="modular" and r["ideal_phase_validation_error_median"]}
     post=[float(r["ideal_phase_validation_error_median"]) for (_,layer),r in lookup.items() if layer=="3"]
     post_summary=f"The selected terminal modular probes had median angular errors from {min(post):.4f} to {max(post):.4f} turns." if post else ""
+    lift_checks=[r["lift_error_within_tolerance"] for r in diagnostic
+                 if r["state_layer"]=="3" and r["lift_error_within_tolerance"]]
+    lift_summary=f"{lift_checks.count('True')} of {len(lift_checks)} dense circle probes met the FP64 lift-error tolerance of 1e-7."
     return (
         f"At the terminal checkpoint, {p_count} of {len(end)} analyzed modular circle models had a shared-harmonic "
         "row-shuffle max-test p-value at most 0.05. This per-checkpoint calibration spans the 16 harmonics and "
@@ -111,12 +114,13 @@ def mechanism_text(out, per_run):
         "Scalar phase prototypes and ideal characters were fitted with training examples. Validation errors are "
         "evaluated as wrapped distances. The half-residue spacing applies to nearest ideal-phase decoding. "
         "Dense derivative maps use FP64 evaluation of the archived FP32 weights, with the ReLU derivative "
-        "away from kinks and PyTorch's selected subgradient at a kink. The endpoint lift relation checks "
-        "processor degree. Winding from ordered lookup samples depends on the interpolation."
+        f"away from kinks and PyTorch's selected subgradient at a kink. {lift_summary} "
+        "Winding from ordered lookup samples depends on the interpolation. Branch assignments are stored "
+        "at checkpoints. The gaps between checkpoints leave the timing and number of phase slips unidentified."
     )
 
 
-def degree_text(root,per_run):
+def degree_text(root,out,per_run):
     stochastic=[r for r in per_run if r["arm"]=="S00"]
     patterns=Counter((r["task"],r["terminal_map_degrees"]) for r in stochastic)
     zero=0
@@ -131,9 +135,19 @@ def degree_text(root,per_run):
     rows=["| Task | Terminal MAP triple | Seeds |","|---|---|---:|"]
     rows.extend(f"| {task} | {triple} | {count} |" for (task,triple),count in sorted(patterns.items()))
     entropy=f"{min(terminal_entropies):.3g}–{max(terminal_entropies):.3g} nats" if terminal_entropies else "unavailable"
+    timing=table(out/"degree_timing.csv")
+    before_anneal=[r for r in timing if r["first_entropy_below_half_nat"]
+                   and int(r["first_entropy_below_half_nat"]) < 25000]
+    order=Counter(int(r["first_entropy_below_half_nat"]) <= int(r["first_shared_harmonic_step"])
+                  for r in timing if r["first_shared_harmonic_step"] and r["first_entropy_below_half_nat"])
+    timing_text=(f"In the logged trajectories, {len(before_anneal)} of {len(timing)} layers reached entropy below "
+                 f"0.5 nats before the temperature reached zero at step 25,000. In the {order.total()} modular "
+                 f"layers where both signals were recorded, entropy first passed that threshold at or before the "
+                 f"first significant shared-harmonic checkpoint in {order[True]} layers. Harmonics were measured "
+                 "at fewer checkpoints, so these timings are descriptive. ")
     return ("Each run deployed its current MAP triple for evaluation. The terminal distribution had "
             f"{zero} runs with at least one zero degree and {high} with absolute product greater than four. "
-            f"Terminal layer entropies ranged over {entropy}. See the archived probability traces, empirical "
+            f"Terminal layer entropies ranged over {entropy}. {timing_text}See the archived probability traces, empirical "
             "degree frequencies and conditional loss profiles for the timing of specialization. The fixed "
             "controls were trained independently. Some learned triples have no independently trained counterpart.\n\n"
             +"\n".join(rows))
@@ -217,7 +231,7 @@ architectural result. The MTLRH comparison is against E00.
 
 ## Degree selection
 
-{degree_text(root,per_run)}
+{degree_text(root,out,per_run)}
 
 ## Mechanistic analysis
 
