@@ -1,0 +1,204 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype,fvextra,booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=teal,
+    urlcolor=blue
+}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+\IfFileExists{FiraSans.sty}{\usepackage[lining]{FiraSans}}{}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz-cd}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Soc}{Soc}
+\newcommand{\F}{\mathbb F}
+\newcommand{\NP}{\mathsf{NP}}
+
+\usepackage{titlesec}
+\titleformat{\part}[display]
+  {\centering\normalfont\sffamily\Huge\bfseries}
+  {Part \thepart}{20pt}{\Huge}
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\huge\bfseries}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\sffamily\Large\bfseries}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\sffamily\large\bfseries}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\sffamily\bfseries}
+  {\thesubsubsection}{1em}{}
+
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\newcommand{\E}{\mathbb E}
+\newcommand{\grad}{\operatorname{grad}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\risk}{\mathcal R}
+\title{\sffamily\bfseries The Mixed Toroidal Latent Representation Hypothesis\\[4pt]\large A proposal for a controlled ablation study}
+\author{\sffamily Sirawit Pongnakintr}
+\date{\sffamily 10 December 2026\\[2pt]\small Preliminary research note --- discussion draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose investigating whether a mixture of Euclidean and periodic latent coordinates improves the performance of neural networks at fixed intrinsic latent dimension. For $0\leq k\leq d$, the proposed representation space is $X_{d,k}=\R^{d-k}\times(\R/\Z)^k$, endowed with its flat product metric. We formulate a task- and budget-dependent empirical hypothesis, explain why standard automatic differentiation on the universal cover suffices for its implementation, and propose a small-scale ablation over the number of toroidal coordinates. The aim is to establish whether a measurable advantage exists before investigating its mechanisms or extending the construction to more general Lie groups. No experimental results are claimed.
+\end{abstract}
+
+\section{Motivation and scope}
+Most conventional neural architectures represent intermediate states by vectors in Euclidean spaces. However, some structures of interest, particularly in mathematical reasoning, are naturally periodic: examples include cyclic groups, phases and modular arithmetic. A periodic coordinate can represent these structures without introducing an artificial boundary between equivalent numerical values. Conversely, nonperiodic quantities may be better represented by real coordinates. This motivates studying a mixture of the two geometries, rather than replacing all Euclidean coordinates by periodic ones.
+
+The proposed advantage is an inductive bias, not an assertion that toroidal networks possess computational abilities unavailable to Euclidean networks. A torus admits both a Euclidean covering space and an embedding into a higher-dimensional Euclidean space. The research question is whether imposing the quotient structure in the architecture leads to better learning under controlled resource constraints. Related work already studies non-Euclidean latent spaces, including hyperspherical VAEs \cite{davidson2018} and VAEs with prescribed product topologies \cite{vanhulst2026}. The present note proposes a specific dimension-controlled ablation, including application to discrete predictive tasks; it does not claim novelty for toroidal representations themselves.
+
+\section{Geometric formulation}
+Let $d\geq 1$ and $0\leq k\leq d$ be integers, and set
+\[
+\T:=\R/\Z,\qquad X_{d,k}:=\R^{d-k}\times\T^k.
+\]
+The circle has circumference one and carries the quotient distance
+\[
+\dist_{\T}([x],[y])=\min_{m\in\Z}|x-y-m|.
+\]
+For $z=(u,[v])$ and $z'=(u',[v'])$, the product distance is
+\[
+\dist_{X_{d,k}}(z,z')^2=\|u-u'\|_2^2+
+\sum_{j=1}^k\dist_{\T}([v_j],[v'_j])^2.
+\]
+Every $X_{d,k}$ has intrinsic dimension $d$, but its fundamental group is $\Z^k$. Thus the ablation changes topology while keeping intrinsic dimension fixed. The extreme cases are $X_{d,0}=\R^d$ and $X_{d,d}=\T^d$.
+
+Let $\mathcal U$ be an input space and $\mathcal V$ an output space. A model in the proposed family is a parameterized composition
+\[
+f_{\theta,k}=D_{\theta,k}\circ P_{\theta,k}\circ E_{\theta,k},
+\]
+where the encoder $E_{\theta,k}$ maps inputs into $X_{d,k}$ (or its sequence-wise product), the processor $P_{\theta,k}$ maps between such latent states, and the decoder $D_{\theta,k}$ maps to outputs or predictive distributions. The defining requirement is that downstream operations be well-defined on equivalence classes of periodic coordinates. In particular, the numerical representative of a periodic coordinate must not affect the model prediction. No explicit manifold-valued target or additional geometric penalty is required.
+
+\section{The empirical hypothesis}
+Fix a task distribution $\mu$ on input--target pairs $(a,b)$, a common task loss $\ell$, an intrinsic dimension $d$, a family of comparable architectures indexed by $k$, and a training protocol $\mathcal A$ with a specified resource budget $B$. The protocol includes the initialization, optimizer, data sampling, and hyperparameter selection rules. Let $\widehat\theta_{k,B}$ be the random trained parameters returned by the protocol. Define
+\[
+\risk_{d,B}(k):=\E_{\mathcal A}\left[
+  \E_{(a,b)\sim\mu}\bigl[\ell(f_{\widehat\theta_{k,B},k}(a),b)\bigr]
+\right],
+\]
+where evaluation examples are independent of training and model selection.
+\begin{hypothesis}[Mixed Toroidal Latent Representation Hypothesis (MTLRH)]
+For the specified task, dimension, architecture family and training protocol, there exists $k\in\{1,\ldots,d\}$ such that
+\[
+\boxed{\risk_{d,B}(k)<\risk_{d,B}(0).}
+\]
+\end{hypothesis}
+The strict inequality demands an improvement over the Euclidean baseline. It includes the possibility of a fully toroidal optimum; an interior optimum would be stronger evidence for a beneficial mixture. We do not conjecture that the hypothesis holds for every learning task or every budget. Nor is it a claim about the global optimum over all possible neural networks. The empirical experiment estimates the finite-budget risk, and cannot generally determine an unrestricted theoretical infimum.
+
+For a practical experiment, a minimum meaningful improvement $\varepsilon>0$ may be specified in advance, with the target $\risk_{d,B}(0)-\risk_{d,B}(k)>\varepsilon$. This is an operational criterion for judging effect sizes, not a replacement for the mathematical hypothesis.
+
+\section{Implementation on the universal cover}
+Write $\Lambda=\{0\}^{d-k}\times\Z^k\subset\R^d$. The quotient map
+\[
+q:\R^d\longrightarrow X_{d,k},\qquad (u,v)\longmapsto(u,[v]),
+\]
+is a local isometry. We can therefore store a lifted latent state in $\R^d$ while interpreting its last $k$ coordinates modulo $\Z$.
+\begin{proposition}[Equivalence of intrinsic and lifted gradient updates]
+Let $L:X_{d,k}\to\R$ be smooth and $\widetilde L=L\circ q$. For every $z\in\R^d$ and step size $\eta\geq0$,
+\[
+q\bigl(z-\eta\nabla\widetilde L(z)\bigr)
+=\Exp_{q(z)}\bigl(-\eta\grad L(q(z))\bigr).
+\]
+\end{proposition}
+\begin{proof}
+Since $q$ is a local isometry, $dq_z\nabla\widetilde L(z)=\grad L(q(z))$. A straight line in the Euclidean cover projects to a geodesic, hence $\Exp_{q(z)}(dq_z w)=q(z+w)$ for every $w\in\R^d$. Taking $w=-\eta\nabla\widetilde L(z)$ proves the identity.
+\end{proof}
+This is a special case of the usual geometric framework for optimization on manifolds \cite{absil2008}. It means that direct optimization of latent points requires no custom Riemannian optimizer. It does not mean that parameter updates in a neural network are themselves intrinsic gradient steps on the latent space. If $z=E_\theta(a)$, then, to first order under parameter gradient descent, the change in the latent point is
+\[
+\Delta z=-\eta J_\theta J_\theta^*\grad L(z)+O(\eta^2),
+\]
+where $J_\theta=d_\theta E_\theta(a)$, assuming a smooth encoder and a loss depending on $\theta$ only through $z$. Thus the encoder Jacobian also affects the training dynamics.
+
+For numerical computation, use the smooth periodic features
+\[
+\phi(t)=\frac{1}{2\pi}\bigl(\cos(2\pi t),\sin(2\pi t)\bigr).
+\]
+This is an isometric immersion for the circumference-one metric, since $\|\phi'(t)\|_2=1$; it is not a global distance-preserving map for ambient Euclidean distance. If geodesic distances are explicitly needed, the signed shortest displacement is
+\[
+\delta(t,s)=t-s-\left\lfloor t-s+\tfrac12\right\rfloor,
+\qquad \dist_\T([t],[s])=|\delta(t,s)|.
+\]
+The squared geodesic distance is differentiable except at the antipodal cut locus. The pilot architecture below instead uses smooth periodic features and does not require differentiating the geodesic distance.
+
+\section{A provisional architecture for the pilot}
+A difficulty in adapting standard architectures is that arbitrary affine maps need not descend to the quotient: the map $[v]\mapsto[Av+b]$ on $\T^k$ is well-defined precisely when $A\Z^k\subseteq\Z^k$. Simply appending a modulo operation after an arbitrary linear transformation of toroidal inputs is therefore insufficient.
+
+A simple candidate family avoids this difficulty. Define an invariant feature map
+\[
+\Psi_k(u,v)=(u,\phi(v_1),\ldots,\phi(v_k))\in\R^{d+k}.
+\]
+For each latent-processing block, choose an ordinary neural module $G_{\theta,k}:\R^{d+k}\to\R^d$ and set
+\[
+\widetilde P_{\theta,k}(z)=z+G_{\theta,k}(\Psi_k(z)).
+\]
+Since $\Psi_k(z+m)=\Psi_k(z)$ for $m\in\Lambda$, we have
+\[
+\widetilde P_{\theta,k}(z+m)=\widetilde P_{\theta,k}(z)+m.
+\]
+Hence the residual block descends to a well-defined map on $X_{d,k}$. The decoder uses $\Psi_k(z)$ rather than raw lifted coordinates. For token sequences, the same construction applies token-wise to $\Psi_k$, while $G_{\theta,k}$ may process the entire sequence, e.g. using an MLP or a small attention module. The encoder can be an ordinary embedding or neural network followed conceptually by $q$; no explicit modulo operation is necessary.
+
+For $k=0$, $\Psi_0$ is the identity and the proposed family reduces to an ordinary Euclidean residual architecture. Standard backpropagation can be used for every $k$, with the original task loss. This is a candidate implementation, not yet a uniquely specified architecture. In particular, the feature width $d+k$ grows with $k$; intrinsic dimension matching alone does not match parameter count or FLOPs. Hidden widths must therefore be adjusted or a common budget-matched design selected before drawing conclusions. Coordinate initialization scales and periodic feature scaling must also be recorded. Any resulting improvement is evidence about this architecture family, not topology in isolation.
+
+\section{Proposed small-scale ablation}
+\paragraph{Tasks.} Start with a synthetic predictive task based on modular addition, e.g. predict $(a+b)\bmod p$ from two tokens $a,b\in\Z/p\Z$ with $p=97$. Use a fixed held-out split of operand pairs and cross-entropy loss, with no explicit periodic supervision of the latent states. As a second task, use integer addition without reduction modulo $p$, with the same input format and a suitable output vocabulary. This tests whether an advantage is restricted to an explicitly cyclic task. Both are deliberately small, controlled tests, not proxies sufficient to establish improved general mathematical reasoning.
+
+\paragraph{Configurations.} Use $d=32$ for the first pilot, with $k\in\{0,4,8,16,24,32\}$. If compute permits, extend to every integer $k\in\{0,\ldots,d\}$; otherwise report the sampled grid explicitly. A second dimension, such as $d=64$, may be tested after the first sweep. Use at least five independent training seeds per configuration if feasible, pairing dataset splits and seed indices across configurations. These values are provisional and should be agreed upon before training.
+
+\paragraph{Controls.} Keep data, task loss, depth, intrinsic dimension, training-token budget, optimizer family, learning-rate schedule, and hyperparameter selection budget fixed or comparable. Match trainable parameter counts and estimated training FLOPs as closely as possible by adjusting internal widths; record actual counts and runtime, including the cost of periodic features. If exact simultaneous matching is not possible, state the discrepancy and prioritize a predeclared primary budget (e.g. training FLOPs). Do not tune on the final test set.
+
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Quantity & Role in the study \\
+\midrule
+$k/d$ & Primary independent variable \\
+Held-out cross-entropy & Primary outcome (lower is better) \\
+Accuracy & Secondary task-performance measure \\
+Training and validation curves & Optimization and generalization diagnostics \\
+Parameters, FLOPs, wall time & Resource and implementation comparisons \\
+Seed variation & Uncertainty and robustness \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\paragraph{Evaluation.} Plot held-out loss against $k/d$ with uncertainty across seeds; also report learning curves against consumed training compute. Use validation data to select promising $k$ values, then evaluate against the baseline on untouched test data. Report paired differences and uncertainty intervals, accounting for multiple comparisons if formally testing several $k$ values. A robust positive difference beyond the prespecified meaningful threshold supports MTLRH for that setting. A consistently inferior sweep is evidence against it for the sampled settings; an inconclusive or statistically indistinguishable result is not a proof of equivalence. A finite grid cannot rule out an advantage at untested values of $k$.
+
+\section{Limitations and next steps}
+The torus is flat, so its intrinsic gradient dynamics can be reproduced in Euclidean covering coordinates. Moreover, the proposed periodic feature map changes the architecture and its effective function class; the ablation does not distinguish the respective contributions of periodic features, quotient structure, boundedness, and optimization. This is intentional: the first objective is to determine whether the mixed representation is useful as a whole. More detailed comparisons, alternative metrics, trainable circumferences, and general Lie-group latent spaces are deferred.
+
+A positive result would justify larger experiments with sequence models and mathematical tasks, while a negative result would help identify the limitations of the proposed inductive bias. The immediate next steps are to agree on the architecture, implement the quotient-invariance checks (including numerical checks of invariance under integer shifts), finalize the resource and evaluation protocol, and run the ablation. The present note is a proposal for discussion; no training has yet been carried out for this study.
+
+\begin{thebibliography}{9}
+\bibitem{absil2008} P.-A. Absil, R. Mahony, and R. Sepulchre. \emph{Optimization Algorithms on Matrix Manifolds}. Princeton University Press, 2008. \url{https://press.princeton.edu/absil}
+\bibitem{davidson2018} T. R. Davidson, L. Falorsi, N. De Cao, T. Kipf, and J. M. Tomczak. Hyperspherical Variational Auto-Encoders. UAI, 2018. \url{https://arxiv.org/abs/1804.00891}
+\bibitem{vanhulst2026} J. S. van Hulst, J. M. Tomczak, W. P. M. H. Heemels, and D. J. Antunes. Constructing VAE Latent Spaces with Prescribed Topology. Preprint, 2026. \url{https://arxiv.org/abs/2606.07058}
+\end{thebibliography}
+\end{document}
