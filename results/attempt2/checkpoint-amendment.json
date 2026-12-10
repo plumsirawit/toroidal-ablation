@@ -1,0 +1,24 @@
+{
+  "original_manifest_sha256": "5d1a64b9eeb9bcbb5b82ed957fb0c318e96266171d748a702bda3efdc0b86e96",
+  "original_code_commit": "3661d4cc0f8b26fda59244ca62740d4ee44d675dd5013ca210e1c363f5d94d00",
+  "plan_hash": "3434a4b52e72abef659b5baca797d5953d91d68f73c5ea4155556c847b40c325",
+  "source_commit": "ab1f685f619632345e50a59bfbb16cb26b51fba618856b4fdc89a7fadf035983",
+  "source_hashes": {
+    "toroidal/model.py": "c4af69493c8d1a3834be4f0dd2a52d019d623bffdfe39380ba6e1e07ebea05e2",
+    "toroidal/data.py": "f9728f35fd385a774c670dea8354e13f27a5e637c4160f08ad8a4a15048e5ccd",
+    "toroidal/run.py": "386c7eddb1432fa89225eb3650d0e679b706b160844d6c9709577378b35331b6",
+    "toroidal/attempt2/protocol.py": "34de10d4597b8f8e9cdbc3765911ccfa358c2d9973d19ac43986f86c97c65b4a",
+    "toroidal/attempt2/metrics.py": "ecd2e9170c9460b8b936cea8a235c66310b848998b84e0d77284b8617faa1581",
+    "toroidal/attempt2/train.py": "ce4256171e0c108eadb7a3a5c4cb5857f070debcb20a9752ed5bbfcf5eafee5f",
+    "toroidal/attempt2/parallel.py": "e2d118c8edd3be2cd33be12ddc5b40290d5b45a9e055ccd90410abe7bdd95673",
+    "toroidal/attempt2/checkpoint.py": "1c65eee42e1935b040fdb43597a19952cd15ca9ade0fb4059a3fcbf1b2b2c819",
+    "toroidal/attempt2/__main__.py": "accd3bddce903e66b5790adc83d30c9ec72f8285615e57fe6a56846a5e6d7d0a",
+    "tests/test_attempt2.py": "e956d697efa8e473219acbc710743acc80ae810321661a5d2d7817de02a77938"
+  },
+  "registered_at_utc": "2026-12-10T13:55:11.176267+00:00",
+  "request": "Archive Adam state for future checkpoints at the user's request, preserving all completed runs and the frozen experiment.",
+  "training_change": "None. Artifact format and recovery after interruption only.",
+  "legacy_policy": "Keep all weights; Adam moments were not archived at positive updates.",
+  "new_policy": "Save model and Adam sidecars at initialization, milestones and validation-selected steps.",
+  "launch": "systemd-run --user --unit=toroidal-attempt2-spongn --working-directory=/home/c/spongn/Documents/toroidal-ablation --setenv=ATTEMPT2_TRAIN_PYTHON=/tmp/toroidal-ablation-cuda-venv/bin/python --setenv=ATTEMPT2_ANALYSIS_PYTHON=/tmp/toroidal-ablation-venv/bin/python bash scripts/run_attempt2.sh /var/tmp/toroidal-ablation-attempt2-spongn cuda streams"
+}
