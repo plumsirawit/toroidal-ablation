@@ -146,7 +146,7 @@ def flatten(runs):
                 for metric in ("loss","accuracy","margin_mean","logit_rms"):
                     row[f"{endpoint}_{split}_{metric}"] = data[metric]
         row.update({k: run["terminal"].get(k) for k in ("estimated_flops","backbone_updates","examples_processed",
-                                                       "sampled_backbone_forwards","conditional_alternatives",
+                                                       "sampled_backbone_forwards","backbone_backwards","conditional_alternatives",
                                                        "degree_backwards","training_seconds","gpu_allocated_peak_bytes",
                                                        "gpu_reserved_peak_bytes")})
         rows.append(row)
@@ -278,7 +278,11 @@ def figures(out, config, summaries, per_run, gains, curves):
                 continue
             aggregated[task,arm]=[
                 {"task":task,"arm":arm,"n":len(group),"step":p[0]["step"],"estimated_flops":p[0]["estimated_flops"],
-                 "train_loss":mean(row["train"]["loss"] for row in p),"validation_loss":mean(row["validation"]["loss"] for row in p)}
+                 "train_loss":mean(row["train"]["loss"] for row in p),
+                 "validation_loss":mean(row["validation"]["loss"] for row in p),
+                 "train_accuracy":mean(row["train"]["accuracy"] for row in p),
+                 "validation_accuracy":mean(row["validation"]["accuracy"] for row in p),
+                 "median_interval_gradient_max":median(row["gradient_norm"]["max"] for row in p) if p[0]["step"] else None}
                 for p in zip(*group,strict=True)]
     write_csv(out/"mean_learning_curves.csv",[r for group in aggregated.values() for r in group])
     with PdfPages(out/"learning_and_resources.pdf") as pdf:
@@ -314,6 +318,20 @@ def figures(out, config, summaries, per_run, gains, curves):
             fig.tight_layout()
             pdf.savefig(fig)
             plt.close(fig)
+        fig,axes=plt.subplots(1,2,figsize=(10,3.6))
+        for axis,(task,title) in zip(axes,TASKS.items(),strict=True):
+            for arm in sorted(order,key=lambda x:x in PALETTE):
+                rows=aggregated.get((task,arm),[])[1:]
+                if rows:
+                    axis.plot([r["step"] for r in rows],
+                              [max(r["median_interval_gradient_max"],1e-12) for r in rows],
+                              color=PALETTE.get(arm,"#aab7c6"),lw=1.25 if arm in PALETTE else .55,
+                              label=arm if arm in PALETTE else None)
+            axis.set(title=title,xlabel="Backbone updates",ylabel="Median interval gradient-norm maximum",yscale="log")
+            axis.legend(frameon=False,fontsize=7)
+        fig.tight_layout()
+        pdf.savefig(fig)
+        plt.close(fig)
 
 
 def main():

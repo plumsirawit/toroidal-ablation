@@ -180,7 +180,7 @@ def inspect_checkpoint(root,out,run,config,split,step):
     assert not run["k"] or max(*errors,composed_shift) < 1e-7
     arrays={"grid":dense.numpy()[:,0],"layer_lifts":mapped,"layer_derivatives":derivatives,
             "composed_lift":composed.detach().numpy()[:,0],"composed_derivative":derivative,
-            "centroids":centers,"validation_states":np.stack([item.numpy()[:,0] for item in y]),
+            "centroids":np.stack(centers),"validation_states":np.stack([item.numpy()[:,0] for item in y]),
             "validation_labels":validation[1].numpy(),"dense_decoder_classes":dense_read.numpy()}
     name=f"{run['run_id']}-step{step:05d}.npz"
     np.savez_compressed(out/name,**arrays)

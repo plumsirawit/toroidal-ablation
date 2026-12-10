@@ -42,6 +42,14 @@ GPU allocation. The fixed group size was chosen from throughput and memory.
 Search runs execute individually. Runtime and device memory for grouped
 fixed runs describe the shared execution group.
 
+The [resolved manifest](../../results/attempt3/manifest.json) and
+[run plan](../../results/attempt3/plan.json) were frozen on 10 December
+2026 before the main sweep. The `willbanks` user service
+`toroidal-attempt3-spongn` runs the phases in order and writes a durable
+execution log. The initial training revision is `9ed499d`. Its material
+source files, preserved data split, batch orders, execution mode and
+software build are checked before resuming or evaluating.
+
 The FLOP proxy retains the Attempt 2 backbone count, including its nominal
 Adam update. Conditional work is charged separately for the reused
 selected-layer residual correction, nine remaining suffix and decoder
@@ -70,3 +78,11 @@ The run uses the historical split and paired seeds and remains exploratory.
 The interval family across the Euclidean and degree-one controls retains all
 58 planned contrasts. No additional dimension or Phase II experiment is
 part of this run.
+
+The manifest records the launch and foreground resume commands. Confirm
+that the user service is inactive before resuming. The existing frozen
+directory is sufficient to identify completed runs and recover interrupted
+ones. The machine-readable index lists packet paths relative to that root.
+The `runs` directory and the frozen files together preserve the continuation
+state. The output `analysis` directory contains the plots, spectral arrays
+and measured results.

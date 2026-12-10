@@ -157,7 +157,9 @@ under the durable root. Checkpoints include the model, optimizer states and
 stream cursors. To copy the complete run archive and index from the host:
 
 ```bash
-mkdir -p attempt3
-scp -r willbanks:/var/tmp/toroidal-ablation-attempt3-spongn/runs attempt3/
-scp willbanks:/var/tmp/toroidal-ablation-attempt3-spongn/analysis/checkpoint-index.csv attempt3/
+mkdir -p attempt3/analysis
+remote=willbanks:/var/tmp/toroidal-ablation-attempt3-spongn
+scp -r "$remote/runs" attempt3/
+scp "$remote"/{manifest,plan,split,probe_ids}.json attempt3/
+scp "$remote/analysis/checkpoint-index.csv" attempt3/analysis/
 ```
