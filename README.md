@@ -136,3 +136,28 @@ a recorded failure after investigating its cause.
 
 The completed pilot, frozen runtime, and exact execution and resumption
 commands are recorded in [notes/attempt2](notes/attempt2).
+
+## Phase I Attempt 3
+
+[PHASE1_ATTEMPT3.md](PHASE1_ATTEMPT3.md) specifies the 256-run scalar study.
+The Attempt 1 and Attempt 2 commands above are independent of its entry point.
+The [implementation record](notes/attempt3/IMPLEMENTATION.md) and
+[results report](REPORT-ATTEMPT3.md) cover the immutable run plan, invariant
+and recovery tests, hardware pilot, and output archive.
+
+```bash
+root=/var/tmp/toroidal-ablation-attempt3-spongn
+export PYTHONDONTWRITEBYTECODE=1
+/tmp/toroidal-ablation-venv/bin/python -m toroidal.attempt3 status --root "$root"
+tail -n 20 "$root/execution.log"
+```
+
+The verified archive index is written as `analysis/checkpoint-index.csv`
+under the durable root. Checkpoints include the model, optimizer states and
+stream cursors. To copy the complete run archive and index from the host:
+
+```bash
+mkdir -p attempt3
+scp -r willbanks:/var/tmp/toroidal-ablation-attempt3-spongn/runs attempt3/
+scp willbanks:/var/tmp/toroidal-ablation-attempt3-spongn/analysis/checkpoint-index.csv attempt3/
+```

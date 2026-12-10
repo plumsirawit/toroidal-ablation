@@ -1,0 +1,73 @@
+test_adam_trajectory_and_adamw_negative_control (test_attempt2.Attempt2Tests.test_adam_trajectory_and_adamw_negative_control) ... FP64 Adam over 24 steps, atol=rtol=2e-9, max absolute error 1.919e-15
+AdamW negative control, representative error 9e-05
+ok
+test_fp32_cuda_eager_and_graph (test_attempt2.Attempt2Tests.test_fp32_cuda_eager_and_graph) ... FP32 CUDA logit quotient check atol=rtol=5e-5, max 2.399e-06; graph equivalence atol=rtol=3e-6, max 0
+ok
+test_fp32_cuda_independent_streams (test_attempt2.Attempt2Tests.test_fp32_cuda_independent_streams) ... FP32 independent CUDA streams atol=rtol=3e-6, max 0
+ok
+test_one_circle_representation (test_attempt2.Attempt2Tests.test_one_circle_representation) ... One-circle reference, accuracy 9409/9409, loss 1.56e-09, margin quantiles [20.971737622881847, 20.971737622881847, 20.971737622883666, 20.971737622883666, 20.971737622885485]
+ok
+test_quotient_invariance_cpu_double (test_attempt2.Attempt2Tests.test_quotient_invariance_cpu_double) ... FP64 quotient checks, atol=rtol=2e-10, max absolute error 1.596e-15
+ok
+test_resume_adam_checkpoint_cpu (test_attempt2.Attempt2Tests.test_resume_adam_checkpoint_cpu) ... Checkpoint restart reproduced weights, Adam moments, and metrics exactly on cpu
+ok
+test_resume_adam_checkpoint_cuda (test_attempt2.Attempt2Tests.test_resume_adam_checkpoint_cuda) ... Checkpoint restart reproduced weights, Adam moments, and metrics exactly on cuda
+ok
+test_split_plan_and_uniform_stream (test_attempt2.Attempt2Tests.test_split_plan_and_uniform_stream) ... ok
+test_weighted_metrics_selection_and_restart (test_attempt2.Attempt2Tests.test_weighted_metrics_selection_and_restart) ... ok
+test_conditional_gradient (test_attempt3.Attempt3Tests.test_conditional_gradient) ... Conditional formula, joint marginalization and finite differences maximum 3.935e-10
+ok
+test_cpu_resume (test_attempt3.Attempt3Tests.test_cpu_resume) ... F04-modular-s52 step=0 wall=0.02s
+F04-modular-s52 step=4 wall=0.06s
+F04-modular-s52 step=8 wall=0.10s
+F04-modular-s52 step=12 wall=0.14s
+F04-modular-s52 step=0 wall=0.02s
+F04-modular-s52 step=4 wall=0.06s
+F04-modular-s52 step=8 wall=0.12s
+F04-modular-s52 step=12 wall=0.16s
+S00-modular-s52 step=0 wall=0.02s
+S00-modular-s52 step=4 wall=0.07s
+S00-modular-s52 step=8 wall=0.12s
+S00-modular-s52 step=12 wall=0.17s
+S00-modular-s52 step=0 wall=0.01s
+S00-modular-s52 step=4 wall=0.04s
+S00-modular-s52 step=8 wall=0.09s
+S00-modular-s52 step=12 wall=0.13s
+cpu eager checkpoint/replay exactly matched weights, moments and MAP metrics
+ok
+test_cuda_reference_graph_and_resume (test_attempt3.Attempt3Tests.test_cuda_reference_graph_and_resume) ... CUDA sampled degrees exact, graph/eager tolerance 3e-5, maximum 0
+F04-modular-s52 step=0 wall=0.01s
+F04-modular-s52 step=4 wall=0.05s
+F04-modular-s52 step=8 wall=0.10s
+F04-modular-s52 step=12 wall=0.14s
+F04-modular-s52 step=0 wall=0.01s
+F04-modular-s52 step=4 wall=0.06s
+F04-modular-s52 step=8 wall=0.14s
+F04-modular-s52 step=12 wall=0.18s
+S00-modular-s52 step=0 wall=0.02s
+S00-modular-s52 step=4 wall=0.21s
+S00-modular-s52 step=8 wall=0.65s
+S00-modular-s52 step=12 wall=0.68s
+S00-modular-s52 step=0 wall=0.02s
+S00-modular-s52 step=4 wall=0.18s
+S00-modular-s52 step=8 wall=0.38s
+S00-modular-s52 step=12 wall=0.63s
+cuda graph checkpoint/replay exactly matched weights, moments and MAP metrics
+ok
+test_fixed_independent_stream_reference (test_attempt3.Attempt3Tests.test_fixed_independent_stream_reference) ... CUDA fixed streams/eager agreement maximum gradient norm error 0
+ok
+test_invariant_adam_trajectory (test_attempt3.Attempt3Tests.test_invariant_adam_trajectory) ... Shifted FP64 backbone/degree Adam trajectory tolerance 3e-9, maximum 1.41e-12
+ok
+test_original_backbones_and_exact_harmonic (test_attempt3.Attempt3Tests.test_original_backbones_and_exact_harmonic) ... ok
+test_plan_sampling_schedule_and_split (test_attempt3.Attempt3Tests.test_plan_sampling_schedule_and_split) ... ok
+test_quotient_and_degree (test_attempt3.Attempt3Tests.test_quotient_and_degree) ... Degree lift / loss / gradients torch.float64, tolerance 3e-10, maximum 3.473e-13
+Degree lift / loss / gradients torch.float32, tolerance 0.002, maximum 0.0001264
+ok
+test_quotient_and_gradients (test_experiment.ExperimentTests.test_quotient_and_gradients) ... ok
+test_short_training_is_reproducible (test_experiment.ExperimentTests.test_short_training_is_reproducible) ... ok
+test_split_is_reproducible_complete_and_disjoint (test_experiment.ExperimentTests.test_split_is_reproducible_complete_and_disjoint) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 49.262s
+
+OK

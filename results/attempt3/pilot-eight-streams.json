@@ -1,0 +1,377 @@
+{
+  "execution": {
+    "device": "cuda",
+    "fixed_engine": "graph",
+    "fixed_group": 8,
+    "search_engine": "graph"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "accelerator": "NVIDIA RTX PRO 5000 Blackwell",
+    "device": "cuda",
+    "torch_threads": 1,
+    "hostname": "willbanks",
+    "numpy": "1.26.4",
+    "gpu_query": "driver_version, memory.total [MiB], memory.free [MiB], utilization.gpu [%]\n615.71.09, 48935 MiB, 48491 MiB, 0 %"
+  },
+  "argv": [
+    "/tmp/toroidal-ablation-cuda-venv/bin/python",
+    "-m",
+    "toroidal.attempt3",
+    "pilot",
+    "--root",
+    "/tmp/toroidal-attempt3/cuda-eight",
+    "--device",
+    "cuda",
+    "--fixed-engine",
+    "graph",
+    "--fixed-group",
+    "8",
+    "--search-engine",
+    "graph",
+    "--pilot-steps",
+    "1600"
+  ],
+  "runs": [
+    {
+      "run_id": "E00-modular-s52",
+      "arm": "E00",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 0.980338586261496,
+      "elapsed_seconds": 16.766180339967832,
+      "gpu_allocated_peak_bytes": 174305792,
+      "gpu_reserved_peak_bytes": 199229440,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F01-modular-s52",
+      "arm": "F01",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.094460938358679,
+      "elapsed_seconds": 8.263199067907408,
+      "gpu_allocated_peak_bytes": 1272422400,
+      "gpu_reserved_peak_bytes": 1308622848,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F01-modular-s79",
+      "arm": "F01",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.094460938358679,
+      "elapsed_seconds": 8.245666258968413,
+      "gpu_allocated_peak_bytes": 1272422400,
+      "gpu_reserved_peak_bytes": 1308622848,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F01-modular-s126",
+      "arm": "F01",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.094460938358679,
+      "elapsed_seconds": 8.232131103985012,
+      "gpu_allocated_peak_bytes": 1272422400,
+      "gpu_reserved_peak_bytes": 1308622848,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F01-modular-s253",
+      "arm": "F01",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.094460938358679,
+      "elapsed_seconds": 8.21466068807058,
+      "gpu_allocated_peak_bytes": 1272422400,
+      "gpu_reserved_peak_bytes": 1308622848,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F01-modular-s421",
+      "arm": "F01",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.094460938358679,
+      "elapsed_seconds": 8.2002958341036,
+      "gpu_allocated_peak_bytes": 1272422400,
+      "gpu_reserved_peak_bytes": 1308622848,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F01-modular-s608",
+      "arm": "F01",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.094460938358679,
+      "elapsed_seconds": 8.183004522928968,
+      "gpu_allocated_peak_bytes": 1272422400,
+      "gpu_reserved_peak_bytes": 1308622848,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F01-modular-s715",
+      "arm": "F01",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.094460938358679,
+      "elapsed_seconds": 8.170634740032256,
+      "gpu_allocated_peak_bytes": 1272422400,
+      "gpu_reserved_peak_bytes": 1308622848,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F01-modular-s992",
+      "arm": "F01",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.094460938358679,
+      "elapsed_seconds": 8.153417403111234,
+      "gpu_allocated_peak_bytes": 1272422400,
+      "gpu_reserved_peak_bytes": 1308622848,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F05-modular-s52",
+      "arm": "F05",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 1.1557286318857223,
+      "elapsed_seconds": 1.3573059372138232,
+      "gpu_allocated_peak_bytes": 1382019584,
+      "gpu_reserved_peak_bytes": 1413480448,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F06-modular-s52",
+      "arm": "F06",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 0.784512136830017,
+      "elapsed_seconds": 0.9514391298871487,
+      "gpu_allocated_peak_bytes": 1516237312,
+      "gpu_reserved_peak_bytes": 1547698176,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F09-modular-s52",
+      "arm": "F09",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.5790941677987576,
+      "elapsed_seconds": 7.957051705103368,
+      "gpu_allocated_peak_bytes": 2211946496,
+      "gpu_reserved_peak_bytes": 2248146944,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F09-modular-s79",
+      "arm": "F09",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.5790941677987576,
+      "elapsed_seconds": 7.947384609142318,
+      "gpu_allocated_peak_bytes": 2211946496,
+      "gpu_reserved_peak_bytes": 2248146944,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F09-modular-s126",
+      "arm": "F09",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.5790941677987576,
+      "elapsed_seconds": 7.938312362879515,
+      "gpu_allocated_peak_bytes": 2211946496,
+      "gpu_reserved_peak_bytes": 2248146944,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F09-modular-s253",
+      "arm": "F09",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.5790941677987576,
+      "elapsed_seconds": 7.9292337379883975,
+      "gpu_allocated_peak_bytes": 2211946496,
+      "gpu_reserved_peak_bytes": 2248146944,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F09-modular-s421",
+      "arm": "F09",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.5790941677987576,
+      "elapsed_seconds": 7.919937865110114,
+      "gpu_allocated_peak_bytes": 2211946496,
+      "gpu_reserved_peak_bytes": 2248146944,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F09-modular-s608",
+      "arm": "F09",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.5790941677987576,
+      "elapsed_seconds": 7.9111335589550436,
+      "gpu_allocated_peak_bytes": 2211946496,
+      "gpu_reserved_peak_bytes": 2248146944,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F09-modular-s715",
+      "arm": "F09",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.5790941677987576,
+      "elapsed_seconds": 7.90172928199172,
+      "gpu_allocated_peak_bytes": 2211946496,
+      "gpu_reserved_peak_bytes": 2248146944,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "F09-modular-s992",
+      "arm": "F09",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 6.5790941677987576,
+      "elapsed_seconds": 7.891214336035773,
+      "gpu_allocated_peak_bytes": 2211946496,
+      "gpu_reserved_peak_bytes": 2248146944,
+      "conditional_alternatives": 0,
+      "degree_updates": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "run_id": "S00-modular-s52",
+      "arm": "S00",
+      "task": "modular",
+      "steps": 1600,
+      "training_seconds": 1.3122060510795563,
+      "elapsed_seconds": 1.4740420300513506,
+      "gpu_allocated_peak_bytes": 2220905984,
+      "gpu_reserved_peak_bytes": 2281701376,
+      "conditional_alternatives": 5400,
+      "degree_updates": [
+        200,
+        200,
+        200
+      ]
+    },
+    {
+      "run_id": "S00-integer-s52",
+      "arm": "S00",
+      "task": "integer",
+      "steps": 1600,
+      "training_seconds": 1.331750381970778,
+      "elapsed_seconds": 1.501450862037018,
+      "gpu_allocated_peak_bytes": 2222493696,
+      "gpu_reserved_peak_bytes": 2256535552,
+      "conditional_alternatives": 5400,
+      "degree_updates": [
+        200,
+        200,
+        200
+      ]
+    }
+  ]
+}
