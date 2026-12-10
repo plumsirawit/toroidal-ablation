@@ -136,3 +136,53 @@ a recorded failure after investigating its cause.
 
 The completed pilot, frozen runtime, and exact execution and resumption
 commands are recorded in [notes/attempt2](notes/attempt2).
+
+## Phase I Attempt 3
+
+[PHASE1_ATTEMPT3.md](PHASE1_ATTEMPT3.md) specifies the 256-run scalar study.
+The Attempt 1 and Attempt 2 commands above are independent of its entry point.
+The [implementation record](notes/attempt3/IMPLEMENTATION.md) and
+[results report](REPORT-ATTEMPT3.md) cover the immutable run plan, invariant
+and recovery tests, hardware pilot, and output archive.
+
+```bash
+root=/var/tmp/toroidal-ablation-attempt3-spongn
+export PYTHONDONTWRITEBYTECODE=1
+/tmp/toroidal-ablation-venv/bin/python -m toroidal.attempt3 status --root "$root"
+tail -n 20 "$root/execution.log"
+```
+
+The verified archive index is written as `analysis/checkpoint-index.csv`
+under the durable root. Checkpoints include the model, optimizer states and
+stream cursors. To copy the complete run archive and index from the host:
+
+```bash
+mkdir -p attempt3/analysis
+remote=willbanks:/var/tmp/toroidal-ablation-attempt3-spongn
+scp -r "$remote/runs" attempt3/
+scp "$remote"/{manifest,plan,split,probe_ids}.json attempt3/
+scp "$remote/analysis/checkpoint-index.csv" attempt3/analysis/
+```
+
+To reproduce on the same CUDA build, use a fresh output directory and the
+software versions in the archived manifest. The following commands reuse
+the recorded execution settings and pilot evidence. They run the study
+before evaluating its held-out endpoints.
+
+```bash
+root=/tmp/toroidal-attempt3-reproduction
+mkdir -p "$root"
+jq '.execution' results/attempt3/manifest.json > "$root/execution-record.json"
+export ATTEMPT3_TRAIN_PYTHON=/tmp/toroidal-ablation-cuda-venv/bin/python
+export ATTEMPT3_ANALYSIS_PYTHON=/tmp/toroidal-ablation-venv/bin/python
+"$ATTEMPT3_TRAIN_PYTHON" -m toroidal.attempt3 freeze --root "$root" --device cuda \
+  --config configs/attempt3/study.json --execution-record "$root/execution-record.json" \
+  --pilot-report results/attempt3/pilot-four-streams.json \
+  --pilot-report results/attempt3/pilot-eight-streams.json
+bash scripts/run_attempt3.sh "$root" cuda
+```
+
+The controller publishes the regenerated report in the current checkout.
+Use a separate checkout when preserving the existing report there. The
+separate archive intervention requires the original Attempt 2 files at the
+path used in the controller.

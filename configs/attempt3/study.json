@@ -1,0 +1,28 @@
+{
+  "tasks": ["modular", "integer"],
+  "seeds": [52, 79, 126, 253, 421, 608, 715, 992],
+  "split_seed": 61297,
+  "split_hash": "1e1dbd7d1d97c7e8981bab980449115121f026335d2a41d96298dacebc3609b2",
+  "depth": 3,
+  "base_width": 128,
+  "batch_size": 256,
+  "stopping": {"mode": "updates", "steps": 30000},
+  "precision": "fp32",
+  "optimizer": {"name": "Adam", "lr": 0.003, "betas": [0.9, 0.999], "eps": 1e-8, "weight_decay": 0.0},
+  "search": {"radius": 4, "lr": 0.01, "warmup": 1000, "temperature_start": 0.1, "temperature_end_step": 25000, "seed_offset": 3000000},
+  "log_every": 200,
+  "milestones": [0, 1000, 3000, 5000, 10000, 20000, 30000],
+  "arms": {
+    "E00": null,
+    "F01": [-4, 1, 1], "F02": [-3, 1, 1], "F03": [-2, 1, 1], "F04": [-1, 1, 1],
+    "F05": [0, 1, 1], "F06": [1, 1, 1], "F07": [2, 1, 1], "F08": [3, 1, 1],
+    "F09": [4, 1, 1], "F10": [1, 4, 1], "F11": [1, 1, 4],
+    "F12": [2, 2, 1], "F13": [2, 1, 2], "F14": [1, 2, 2],
+    "S00": "categorical"
+  },
+  "latent_probe": {"size_per_split": 64, "seed": 81097, "phase_histogram_bins": 16},
+  "interpretability": {"harmonics": 16, "null_permutations": 256, "null_seed": 97123, "phase_grid": 4097, "forced_seeds": [52, 253]},
+  "intervention": {"steps": 10000, "seeds": [52, 253, 421], "source_run": "main-modular-d001-k001-gaussian-lr0.003-s253"},
+  "practical_gain": 0.05,
+  "primary_family_size": 58
+}
