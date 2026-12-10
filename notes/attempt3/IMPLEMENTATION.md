@@ -14,7 +14,9 @@ fourth-harmonic arithmetic reference.
 The stochastic arm draws a single integer triple from the three marginal
 categorical laws per minibatch. The uniform variates are reproduced from a
 dedicated CPU Torch generator, with a frozen seed offset and sequence
-fingerprint. Conditional enumeration reuses the common prefix and selected
+fingerprint. Inverse-CDF sampling uses FP64 accumulation of the FP32
+probabilities. The backbone and both types of Adam updates use FP32.
+Conditional enumeration reuses the common prefix and selected
 layer's unchanged residual correction. All nine scalar losses are computed
 at the old weights and detached. One independent Adam per layer advances
 only when selected. During the uniform warm-up the degree optimizers have

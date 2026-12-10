@@ -35,8 +35,9 @@ def hash_file(path):
         return hashlib.file_digest(stream, "sha256").hexdigest()
 
 
-def adam_steps(state, step):
-    assert all(group["weight_decay"] == 0 and tuple(group["betas"]) == (.9,.999) and group["eps"] == 1e-8
+def adam_steps(state, step, lr):
+    assert all(group["lr"] == lr and group["weight_decay"] == 0
+               and tuple(group["betas"]) == (.9,.999) and group["eps"] == 1e-8
                for group in state["param_groups"])
     count = sum(len(g["params"]) for g in state["param_groups"])
     saved = state["state"]
@@ -62,6 +63,13 @@ def audit(root, manifest, evaluation):
         curve = read_curve(logical / run["curve_path"])
         assert [point["step"] for point in curve] == log_steps(config)
         assert not any("test" in point for point in curve)
+        by_step = {row["step"]: row for row in curve}
+        best_by_step = {}
+        candidate = curve[0]
+        for point in curve:
+            if point["validation"]["loss"] < candidate["validation"]["loss"]:
+                candidate = point
+            best_by_step[point["step"]] = candidate
         best = min(curve, key=lambda row: row["validation"]["loss"])
         assert best == run["best"] and curve[-1] == run["terminal"]
         curves[run["run_id"]] = curve
@@ -92,12 +100,27 @@ def audit(root, manifest, evaluation):
                 assert int(artifact.stem) == item["next_batch_index"] == step
                 assert item["freeze_id"] == manifest["freeze_id"]
                 assert item["stream_ids"] == run["stream_ids"]
-                adam_steps(item["backbone_adam"], step)
+                assert item["spec"]["run_id"] == run["run_id"]
+                assert item["model"]["encoder_a.weight"].shape[0] == item["model"]["encoder_b.weight"].shape[0] == 97
+                assert (attempt / item["best_path"]).is_file() and item["best_validation_step"] <= step
+                if attempt.name == run["attempt"]:
+                    assert item["metrics"] == by_step[step]
+                    best_row = best_by_step[step]
+                    assert item["best_validation_record"] == best_row and item["best_validation_step"] == best_row["step"]
+                assert item["map_degrees"] == item["metrics"]["map_degrees"]
+                adam_steps(item["backbone_adam"], step, config["optimizer"]["lr"])
                 assert len(item["degree_adam"]) == (3 if run["learned"] else 0)
+                if run["learned"]:
+                    choice = item["metrics"]["selection"]
+                    logits = np.asarray([item["selection"][f"alpha.{l}"].numpy() for l in range(3)])
+                    np.testing.assert_array_equal(logits,np.asarray(choice["logits"],dtype=logits.dtype))
+                    np.testing.assert_array_equal(logits.argmax(axis=1)-4,item["map_degrees"])
+                else:
+                    assert item["selection"] is None and item["map_degrees"] == run["fixed_degrees"]
                 for state,count in zip(item["degree_adam"],
                                        work_counts(run,step,config)["degree_updates"] if run["learned"] else (),
                                        strict=True):
-                    adam_steps(state,count)
+                    adam_steps(state,count,config["search"]["lr"])
                 roles = []
                 if step == 0:
                     roles.append("initialization")

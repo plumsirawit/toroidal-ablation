@@ -166,6 +166,16 @@ def resource_table(per_run):
     return "\n".join(rows)
 
 
+def stochastic_contrasts(contrasts):
+    rows=["| Task | Baseline | Pairs | Mean gain (nats) | Simultaneous 95% interval | Outcome |",
+          "|---|---|---:|---:|---:|---|"]
+    for r in contrasts:
+        if r["arm"]=="S00":
+            rows.append(f"| {r['task']} | {r['baseline']} | {r['n']}/{r['planned_pairs']} | {num(r['gain'])} | "
+                        f"[{num(r['simultaneous_low'])}, {num(r['simultaneous_high'])}] | {r['classification']} |")
+    return "\n".join(rows)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,required=True)
@@ -231,6 +241,8 @@ architectural result. The MTLRH comparison is against E00.
 
 ## Degree selection
 
+{stochastic_contrasts(contrasts)}
+
 {degree_text(root,out,per_run)}
 
 ## Mechanistic analysis
@@ -279,8 +291,41 @@ commands and runtime.
             f"- {row['run_id']}: {row['last'].get('reason','Recorded failure')}."
             for row in evaluation["failures"])+"\n"
     (out/"REPORT-ATTEMPT3.md").write_text(notes)
-    (out/"SCIENTIFIC-NOTE.md").write_text(
-        f"# Phase I Attempt 3 scientific note\n\n{evidence}\n\n{case_lines(contrasts)}\n\n{result_text}\n{proposed}\n")
+    (out/"SCIENTIFIC-NOTE.md").write_text(f"""# Phase I Attempt 3 scientific note
+
+{evidence}
+
+A degree-one circle processor can learn a finite approximation to a higher
+harmonic. Realizing it as a circle map over the full domain requires a different
+degree. We compared 14 independently trained integer triples and a stochastic
+selector with the original Euclidean and degree-one models, all at intrinsic
+dimension one. The selector trained a shared backbone using integer draws.
+Its validation and test predictions used the saved modal triple.
+
+{case_lines(contrasts)}
+
+{result_text}
+
+{stochastic_contrasts(contrasts)}
+
+Positive gain is a reduction in terminal test cross-entropy. The inference
+uses paired Student intervals adjusted over all 58 planned contrasts. A
+gain must exceed 0.05 nats at the lower simultaneous limit to clear the
+practical threshold. The comparison against E00 bears on MTLRH. F06 isolates
+a comparison within the toroidal architecture family.
+
+{mechanism_text(out,per_run)}
+
+The run grid was motivated by earlier results from the same split and
+seeds. This reuse makes the work exploratory. The stochastic models share
+weights across integer triples and use extra forward evaluations. The
+experiment holds updates and batch exposure fixed. The separate archived
+embedding probes isolate settings for testing the downstream maps and
+decoders of one representation. The [full report](../../REPORT-ATTEMPT3.md)
+contains all arm-level endpoints and the archive probe outcomes.
+
+{proposed}
+""")
     if args.repository:
         repo=args.repository
         result=repo/"results/attempt3"
