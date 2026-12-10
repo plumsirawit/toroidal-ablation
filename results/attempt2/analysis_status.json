@@ -1,0 +1,14 @@
+{
+  "tranche": "all",
+  "evaluated": 1040,
+  "planned": 1040,
+  "intended_for_evaluation": 1040,
+  "failures": [],
+  "primary_family_size": 114,
+  "scope": "reused split, exploratory",
+  "classification_counts": {
+    "baseline": 12,
+    "harm": 12,
+    "inconclusive": 102
+  }
+}

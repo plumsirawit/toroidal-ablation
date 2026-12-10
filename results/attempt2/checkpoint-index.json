@@ -1,0 +1,8 @@
+{
+  "root": "/var/tmp/toroidal-ablation-attempt2-spongn",
+  "weights": 8405,
+  "with_adam": 7466,
+  "legacy_weights_only": 939,
+  "trained_runs": 1040,
+  "trained_with_complete_adam": 920
+}
