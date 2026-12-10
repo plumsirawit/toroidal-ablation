@@ -1,0 +1,274 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[a4paper,margin=27mm]{geometry}
+\usepackage{microtype,fvextra,booktabs,tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=teal,
+    urlcolor=blue
+}
+\usepackage{xurl}
+\setlength{\emergencystretch}{2em}
+\IfFileExists{FiraSans.sty}{\usepackage[lining]{FiraSans}}{}
+\usepackage{tikz,pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{tikz-cd}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Aut}{Aut}
+\DeclareMathOperator{\Soc}{Soc}
+\newcommand{\F}{\mathbb F}
+\newcommand{\NP}{\mathsf{NP}}
+
+\usepackage{titlesec}
+\titleformat{\part}[display]
+  {\centering\normalfont\sffamily\Huge\bfseries}
+  {Part \thepart}{20pt}{\Huge}
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\huge\bfseries}
+  {\chaptertitlename\ \thechapter}{20pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\sffamily\Large\bfseries}
+  {\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\sffamily\large\bfseries}
+  {\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalfont\sffamily\bfseries}
+  {\thesubsubsection}{1em}{}
+
+\usepackage{enumitem}
+\setlist{nosep,leftmargin=*}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\T}{\mathbb T}
+\newcommand{\E}{\mathbb E}
+\newcommand{\grad}{\operatorname{grad}}
+\newcommand{\Exp}{\operatorname{Exp}}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\risk}{\mathcal R}
+\newcommand{\g}{\mathfrak g}
+\newcommand{\Lie}{\operatorname{Lie}}
+\newcommand{\id}{\operatorname{id}}
+\title{\sffamily\bfseries The Lie Group Latent Representation Hypothesis\ (LGLRHv1)\\[4pt]\large A proposal for a controlled ablation study}
+\author{\sffamily Sirawit Pongnakintr}
+\date{\sffamily 10 December 2026\\[2pt]\small Preliminary research note --- discussion draft}
+\begin{document}
+\maketitle
+\begin{abstract}
+We propose investigating whether the intrinsic topology and algebraic structure of latent representations, together with optimization procedures respecting those structures, influence the learnability of functions under otherwise comparable neural architectures. We replace the conventional additive latent space $\R^d$ by an effectively computable Lie group $G$ of the same intrinsic dimension. Directly trainable group-valued parameters are updated using tangent directions and the Lie group exponential, while ordinary backpropagation and Euclidean optimization of real-valued weights are retained. This framework includes the Mixed Toroidal Latent Representation Hypothesis (MTLRH) as its connected abelian specialization and allows noncommutative latent computation. We formulate the empirical hypothesis, describe a provisional architecture, and propose controlled small-scale comparisons. No experimental results for the general Lie group hypothesis are claimed.
+\end{abstract}
+
+\section{Motivation and scope}
+Neural networks typically store their intermediate representations as vectors in Euclidean spaces. This convention is computationally convenient, but it is not the only possible choice. Mathematical objects often carry structures such as periodicity, group actions, and noncommutative composition. We ask whether making some such structures intrinsic to the representation space can make useful representations easier to discover through learning, rather than explicitly providing a solution to the task.
+
+Our earlier proposal, the Mixed Toroidal Latent Representation Hypothesis (MTLRH) \cite{mtlrh}, considered the spaces $\R^{d-k}\times(\R/\Z)^k$ at fixed $d$. The present proposal generalizes this question from connected abelian Lie groups to finite-dimensional Lie groups, allowing both global topology and the algebraic law to vary. For example, a torus introduces periodic directions, whereas a nonabelian group may introduce order-sensitive interactions even when its underlying manifold is diffeomorphic to Euclidean space.
+
+The central principle is that \emph{the intrinsic topology and algebraic structure of latent representations, together with optimization procedures respecting those structures, may influence the learnability of functions under otherwise comparable neural architectures}. We do not claim that any particular geometry is universally advantageous, that noncommutativity necessarily helps, or that the resulting functions cannot be simulated in Euclidean space. The proposed benefit concerns inductive bias and finite-training performance. Existing geometric optimization methods \cite{absil2008,becigneul2019} provide tools for implementing the proposal; the empirical question is distinct from the existence of those methods.
+
+\section{Geometric and architectural formulation}
+Let $G$ be a finite-dimensional real Lie group of intrinsic dimension $d$, with identity $e$, Lie algebra $\g=T_eG$, and Lie group exponential $\exp_G:\g\to G$. We assume an effective numerical realization of $G$ in which the operations used by the model can be approximated to the precision needed for training. We do not impose a matrix representation, connectedness, or an efficiency requirement (see Appendix~\ref{app:effective}).
+
+For input and output spaces $\mathcal X$ and $\mathcal Y$, consider a parameterized model
+\[
+\begin{tikzcd}[column sep=large]
+\mathcal X \arrow[r,"E_{\theta,G}"] & G \arrow[r,"P_{\theta,G}"] & G \arrow[r,"D_{\theta,G}"] & \mathcal Y.
+\end{tikzcd}
+\]
+For a classification problem, $\mathcal Y$ here denotes the space of predictive outputs (e.g. class probabilities), rather than the set of target labels. The encoder learns the representation, the processor learns transformations of it, and the decoder produces predictions. For sequence models, the latent space is a product $G^n$ of token states and processing may act jointly on these states. The group $G$ is fixed throughout a single configuration.
+
+\paragraph{Intrinsic states.} The state is a group element, not an arbitrary vector in an ambient representation space. The model operations must be well-defined on the represented elements; equivalent numerical descriptions must not change the mathematical prediction. Group multiplication, inversion, and the exponential may serve as computational primitives, but the processing function need not be a group homomorphism, equivariant under a specified action, or a composition of any particular residual blocks.
+
+\paragraph{Trainable parameters.} We distinguish directly trainable group elements from ordinary network weights and from intermediate activations. For example, a token embedding table can be a collection of trainable points of $G$, whereas an MLP used by the processor can have real-valued weights. A convenient parameter space for such a model is
+\[
+\Theta_G=\R^p\times G^m,
+\]
+where $m$ counts the directly trainable group elements. We require that those elements are updated intrinsically, not as unconstrained persistent Lie algebra parameters. They can nonetheless be stored in any suitable numerical coordinates. A group-valued activation produced by a forward pass is recomputed from the parameters, not independently optimized. This distinction avoids imposing an artificial optimization problem on intermediate states.
+
+\section{The empirical hypothesis}
+Fix a learning problem with input space $\mathcal X$, target space $\mathcal Z$, data distribution $\mu$ on $\mathcal X\times\mathcal Z$, and task loss $\ell:\mathcal Y\times\mathcal Z\to\R$. Fix an intrinsic dimension $d$, a collection $\mathcal G_d$ of admissible $d$-dimensional Lie groups containing the additive group $\R^d$, and a prescribed family of comparable architectures. The architecture for each group specifies its representation, metric, trainable parameters and admissible operations. Fix a training protocol $\mathcal A$ with budget $B$, including the initialization, optimizer, data sampling and hyperparameter selection rules.
+
+Let $\widehat\theta_{G,B}$ be the random trained parameters under this protocol, and put
+\[
+\risk_{d,B}(G):=\E_{\mathcal A}\left[\E_{(x,y)\sim\mu}\left[
+\ell\bigl(D_{\widehat\theta_{G,B},G}\circ P_{\widehat\theta_{G,B},G}\circ E_{\widehat\theta_{G,B},G}(x),y\bigr)\right]\right].
+\]
+Evaluation samples are independent of training and model selection. The dependence on the task, architecture, metric and protocol is suppressed in the notation.
+\begin{hypothesis}[Lie Group Latent Representation Hypothesis, v1]\label{hyp:lglrh}
+For the specified learning problem, intrinsic dimension, comparable architecture family and training protocol, there exists an admissible group $G\in\mathcal G_d$ such that
+\[
+\risk_{d,B}(G)<\risk_{d,B}(\R^d).
+\]
+Both the latent computation and the optimization of directly trainable group-valued parameters respect the structure of $G$.
+\end{hypothesis}
+The strict inequality is relative to the Euclidean baseline, not an absolute accuracy requirement. We may specify a practical threshold $\varepsilon>0$ in advance, so that a meaningful gain is $\risk_{d,B}(\R^d)-\risk_{d,B}(G)>\varepsilon$. We do not conjecture that the inequality holds for every task, dimension or protocol, or for every nonabelian group. Any researcher may instantiate the hypothesis with a different admissible collection of groups, provided the comparison is specified before evaluating the results.
+
+The budget $B$ may be a fixed number of optimizer updates with equal batch size, a fixed compute budget, or another predeclared control. These are different questions and need not yield the same rankings. The initial proposal favors a fixed number of updates, recording computational costs separately. The hypothesis is an empirical statement about expected performance under a training protocol, not about the unrestricted infimum of the loss over all possible networks. A finite ablation tests the sampled groups, and cannot exclude all groups outside that collection.
+
+\section{Intrinsic optimization on the Lie group}
+Choose an inner product $\langle\cdot,\cdot\rangle_e$ on $\g$ and extend it by left translation to a left-invariant Riemannian metric on $G$. There is generally no canonical choice. Write $L_g(h)=gh$ for left translation. Its differential identifies $\g$ with $T_gG$ and gives the trivialization $TG\cong G\times\g$.
+
+For a differentiable scalar loss $L$ depending on a trainable element $g\in G$, its left-trivialized gradient is
+\[
+\xi_g=(dL_{g^{-1}})_g\grad_G L(g)\in\g.
+\]
+Our basic intrinsic SGD update is
+\begin{equation}\label{eq:update}
+\boxed{g_{t+1}=g_t\exp_G(-\eta_t\xi_{g_t}).}
+\end{equation}
+The loss supplies a tangent direction; a target point of $G$ is not required. The update respects the group exactly at the mathematical level. In particular, the learning rate scales a direction in $\g$, not an ambient displacement subsequently truncated to the manifold. For a left-invariant metric, $s\mapsto g_t\exp_G(-s\xi_{g_t})$ has constant speed $\|\xi_{g_t}\|_e$. Thus the path traversed up to $\eta_t$ has length $\eta_t\|\xi_{g_t}\|_e$, which need not equal the shortest distance between its endpoints.
+
+\begin{example}[The circle]\label{ex:circle}
+Regard $S^1\subset\R^2$ as the unit complex numbers with its unit-radius metric. Let $g=(0,1)$ and $L(x,y)=\tfrac12((x-1)^2+(y-1)^2)$. At $g$ the negative gradient is $(1,0)$, which is tangent. The ambient step gives $(\eta,1)$ and leaves the circle. The exponential update instead gives $(\sin\eta,\cos\eta)$, a clockwise rotation of angle $\eta$. Normalizing the ambient step would give $(\eta,1)/\sqrt{1+\eta^2}$, a rotation of angle $\arctan\eta$. These agree to first order but not for finite steps.
+\end{example}
+\begin{center}
+\begin{tikzpicture}[scale=1.65,>=stealth]
+\draw[gray!45] (-1.25,0)--(1.65,0) (0,-1.15)--(0,1.3);
+\draw[gray!75] (0,0) circle (1);
+\def\step{0.8}
+\coordinate (p) at (0,1);
+\coordinate (a) at (0.8,1);
+\coordinate (n) at ({0.8/sqrt(1.64)},{1/sqrt(1.64)});
+\coordinate (q) at ({sin(0.8 r)},{cos(0.8 r)});
+\draw[blue,thick,->] (p)--(a);
+\draw[orange!85!black,dashed,thick,->] (a)--(n);
+\draw[teal!85!black,very thick,->] (p) arc[start angle=90,end angle={90-deg(0.8)},radius=1];
+\fill (p) circle (1.3pt) node[above left] {$g$};
+\fill[blue] (a) circle (1.3pt) node[above right,black] {ambient};
+\fill[orange!85!black] (n) circle (1.3pt) node[right=9pt,black] {normalized};
+\fill[teal!85!black] (q) circle (1.3pt) node[below right,black] {exponential};
+\node[gray] at (-0.65,-0.72) {$S^1$};
+\end{tikzpicture}
+\par\small Illustration of Example~\ref{ex:circle} for $\eta=0.8$.
+\end{center}
+The Lie group exponential need not coincide with the Riemannian exponential for the chosen metric; they do agree under left translation for a bi-invariant Riemannian metric. Nor is the Lie group exponential necessarily surjective. We need no global logarithm for the update. The Lie exponential nevertheless defines a smooth retraction $R_g(v)=g\exp_G((dL_{g^{-1}})_g v)$ with the correct first derivative at zero. It is therefore suitable for first-order manifold optimization; global descent or convergence is not automatic. We deliberately use the Lie group exponential in the proposed algorithm. Appendix~\ref{app:grad} gives the differentiation rule and the extension to Adam.
+
+\section{Recovery of MTLRH and new nonabelian phenomena}
+For the additive group $G=\R^d$, $\exp_G(\xi)=\xi$ and equation~\eqref{eq:update} recovers ordinary Euclidean gradient descent with the standard metric. For
+\[
+G=\R^{d-k}\times\T^k,\qquad \T=\R/\Z,
+\]
+with its circumference-one flat product metric, $\exp_G(u,v)=(u,[v])$. The group update is exactly addition on the universal cover followed by passage to the quotient. Ordinary differentiation and zero-decay Adam in covering coordinates thus recover the intrinsic updates (Appendix~\ref{app:grad}). In fact every connected abelian real Lie group of dimension $d$ is isomorphic to one of these groups. MTLRH is the connected abelian specialization when the original architecture, metric and protocol are used.
+
+The Lie algebra alone is insufficient to specify the experiment: these abelian groups have isomorphic Lie algebras, but distinct global topologies. In particular, a toroidal representation is not merely an unconstrained vector representation of its Lie algebra. Lifted coordinates are legitimate when their mathematical semantics and updates respect the quotient.
+
+\begin{example}[Noncommutativity at fixed topology]
+The real Heisenberg group $H_3(\R)$ consists of matrices
+\[
+(x,y,z)\ \longleftrightarrow\ \begin{pmatrix}1&x&z\\0&1&y\\0&0&1\end{pmatrix},
+\]
+with multiplication $(x,y,z)(x',y',z')=(x+x',y+y',z+z'+xy')$. It is diffeomorphic to $\R^3$, but differs from the additive group in its native composition law. In particular, the commutator of $(a,0,0)$ and $(0,b,0)$ is $(0,0,ab)$, giving a bilinear interaction through group multiplication itself.
+\end{example}
+For fixed Lie algebra increments $X,Y$, the local Baker--Campbell--Hausdorff formula gives
+\[
+\log_G\bigl(\exp_G(\eta X)\exp_G(\eta Y)\bigr)
+=\eta(X+Y)+\frac{\eta^2}{2}[X,Y]+O(\eta^3).
+\]
+Swapping the increments changes the sign of the leading commutator term. This is an additional source of order dependence beyond the usual dependence of gradients on the current parameter state. It illustrates why the nonabelian case is worth testing, but does not establish faster learning or better generalization.
+
+\section{A provisional architecture for the pilot}\label{sec:architecture}
+The hypothesis does not prescribe a unique processor. A convenient initial family, generalizing the residual architecture of MTLRH, uses a differentiable numerical feature map $\Psi_G:G\to\R^{m_G}$ and an ordinary neural module $H_{\theta,G}:\R^{m_G}\to\R^d$. Choose an orthonormal basis $B_1,\ldots,B_d$ of $\g$ and let $\iota(a)=\sum_j a_jB_j$. A candidate residual block is
+\begin{equation}\label{eq:residual}
+P_{\theta,G}(g)=g\exp_G\bigl(\iota(H_{\theta,G}(\Psi_G(g)))\bigr).
+\end{equation}
+The feature map must be well-defined on group elements and should retain the information needed by the model. For example, it can use Euclidean coordinates, invariant sine--cosine features, or matrix entries. The representation dimension $m_G$ is not the intrinsic dimension $d$. The residual branch produces a Lie algebra increment while the persistent state remains a group element.
+
+For categorical two-operand tasks, retain independently trainable token embeddings $e_a,e_b\in G$, initialized without task-specific arithmetic structure, and combine them in a fixed order as $g_0=e_a e_b$. The Euclidean version uses addition. A stack of blocks of the form~\eqref{eq:residual}, followed by a decoder on $\Psi_G(g_L)$, gives a unified family. The ordinary task loss is unchanged. For mixed tori we recover the periodic-feature residual architecture of MTLRH; for $\R^d$ with $\Psi_G=\id$, this is a standard residual MLP.
+
+This design is a practical candidate, not a constraint in Hypothesis~\ref{hyp:lglrh}. In particular, if $H_{\theta,G}$ and $\Psi_G$ are continuous, the block is homotopic to the identity (Appendix~\ref{app:homotopy}). Other processors, including maps with different homotopy classes, are admissible for other instantiations. Noncommutativity also makes operand order relevant; the order convention must be recorded, and the abelian baselines should receive the same input information. We do not hard-code group characters or train on auxiliary group-valued targets merely to obtain a favorable result on modular arithmetic.
+
+\section{Proposed small-scale ablation}
+\paragraph{Candidate groups.} A natural initial dimension is $d=3$, for which a variety of groups can be compared. The table gives candidate groups, not a commitment to implement them all in the first run. Start with the additive group, the mixed tori and the Heisenberg group, whose operations admit elementary numerical formulas. Rotational and semidirect-product groups can follow once correctness is established.
+\begin{center}
+\small
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+Group & Underlying manifold & Reason for inclusion \\
+\midrule
+$\R^3$ & $\R^3$ & Additive Euclidean baseline \\
+$\R^2\times\T$, $\R\times\T^2$, $\T^3$ & Mixed / periodic & Connected abelian controls \\
+$H_3(\R)$ & $\R^3$ & Nonabelian law, Euclidean topology \\
+$\mathrm{SE}(2)$ & $\R^2\times\T$ & Nonabelian semidirect product \\
+$\mathrm{SU}(2)$ & $S^3$ & Compact, simply connected \\
+$\mathrm{SO}(3)$ & $\R\mathrm P^3$ & Same Lie algebra as $\mathrm{SU}(2)$ \\
+\bottomrule
+\end{tabularx}
+\end{center}
+These comparisons motivate the study of topology separately from algebra where possible, although differences in metric, representation and optimizer may still confound causal interpretation. We do not require matrix operations if more direct group formulas are available.
+
+\paragraph{Tasks.} Begin with the categorical modular and ordinary addition tasks of MTLRH, using the same input format, with fresh prespecified splits for confirmatory comparisons. A separate follow-up can test order-sensitive composition, for instance learning the multiplication table of a finite nonabelian group from arbitrary symbolic labels. The group of the task need not coincide with $G$. Task labels and train/test partitions must be shared across architectures, and trivial leakage through a supplied group-valued encoder must be avoided. Arithmetic experiments alone cannot establish improved general reasoning or language modelling.
+
+\paragraph{Controls.} Keep $d$, data, loss, number of residual blocks, optimization family, batch size and number of optimizer updates fixed within a primary comparison. Match the hidden widths or trainable parameter counts according to a predeclared rule; report both quantities because these controls may be incompatible when $m_G$ varies. Count intrinsic degrees of freedom of group-valued parameters as well as ordinary weights, and report ambient storage separately. Match initialization scales using a specified metric and justify any group-dependent initialization; record the metric, basis, numerical precision, learning rates and hyperparameter search budget. Report actual compute and runtime rather than equating matrix dimensions with model capacity. A secondary equal-compute comparison may be useful if group operations have very different costs.
+
+\paragraph{Evaluation.} Use independent paired seeds and the same data partitions across groups. Record terminal held-out loss as the primary outcome and validation-selected checkpoints as a secondary endpoint. Log training and validation curves, accuracy, gradient norms, margins, parameter counts, FLOPs, runtime and numerical validity. Preserve initialization, intermediate, best-validation and final weights together with optimizer and sampler states for mechanistic analysis and continuation. Prespecify the primary comparisons and adjust uncertainty intervals for multiple comparisons; report negative, failed and inconclusive runs. If an architecture fails to learn its training set, distinguish an optimization problem from insufficient expressivity when possible by constructing or testing known solutions. If it fits training data without generalizing, inspect the trajectory rather than inferring from one checkpoint whether longer training will help. Longer, paired continuation runs can test delayed generalization without assuming it occurs.
+
+\section{Limitations and next steps}
+The proposed architecture changes topology, group composition, features and optimization simultaneously. A positive result supports the combined design under the stated controls, not a claim that topology, noncommutativity or intrinsic optimization alone caused the gain. A negative result limits confidence in that architecture and training protocol but cannot rule out every possible group or task. A wider architecture sweep should be finite and specified in advance; repeatedly changing models until one wins would weaken the evidence. Different groups may incur very different numerical costs and stability problems, even at the same intrinsic dimension.
+
+The immediate goals are to discuss the hypothesis with collaborators, choose a first set of groups, validate the group operations and gradients, and agree on the experimental protocol. Detailed implementation instructions, including exact hyperparameters and test cases, will be specified separately. The initial proposal is intended to complement the ongoing MTLRH experiments, not to prejudge their findings or to require a large-scale transformer experiment. The eventual aim is to understand when intrinsic latent structures help neural networks discover useful mathematical representations through learning.
+
+\appendix
+\section{Differentiation and adaptive updates}\label{app:grad}
+Let $B_1,\ldots,B_d$ be an orthonormal basis of $\g$. For a fixed trainable element $g$ and a temporary variable $a\in\R^d$, define
+\[
+F_g(a)=L\left(g\exp_G\left(\sum_{j=1}^d a_jB_j\right)\right).
+\]
+\begin{proposition}[Left-trivialized differentiation]
+The coordinates of $(dL_{g^{-1}})_g\grad_G L(g)$ in this basis are $\partial_jF_g(0)$.
+\end{proposition}
+\begin{proof}
+The differential of $\exp_G$ at zero is the identity. Hence $\partial_jF_g(0)=dL_g((dL_g)_e B_j)$, where the first differential denotes that of the loss and the second that of left translation. By the definition of the gradient and left invariance this is $\langle(dL_{g^{-1}})_g\grad_G L(g),B_j\rangle_e$.
+\end{proof}
+Thus standard automatic differentiation of a real-valued objective suffices, provided the chosen numerical realization implements differentiable primitives (or their correct derivatives). The variable $a$ is reset to zero at each gradient evaluation and is not the persistent parameter. Ordinary real weights are differentiated and updated in the usual way. In a nonorthonormal basis the differential coordinates must be converted to gradient coordinates using the Gram matrix of the metric.
+
+For an Adam-like optimizer, let $c_t\in\R^d$ denote the coordinates of this gradient in the fixed basis. Keep first and second moments in that space, initialized to zero:
+\[
+\begin{aligned}
+m_t&=\beta_1m_{t-1}+(1-\beta_1)c_t,\\
+s_t&=\beta_2s_{t-1}+(1-\beta_2)c_t^{\odot2},\\
+\widehat m_t&=m_t/(1-\beta_1^t),\qquad
+\widehat s_t=s_t/(1-\beta_2^t).
+\end{aligned}
+\]
+Then use the native group update
+\[
+g_{t+1}=g_t\exp_G\left(-\eta_t\iota\left(
+\frac{\widehat m_t}{\sqrt{\widehat s_t}+\epsilon}\right)\right),
+\]
+with componentwise division and square roots. Left translation provides a consistent identification of tangent spaces, not necessarily Levi--Civita parallel transport. This optimizer is basis-dependent and need not equal a canonical Riemannian Adam algorithm. It is a deliberate, implementable convention; convergence and generalization are empirical questions here. For the additive group with the standard basis it reduces to ordinary Adam. For the flat mixed torus it gives the same quotient-valued trajectory as zero-decay Adam in covering coordinates, assuming identical initial moment states and exact arithmetic. Euclidean weight decay on lifted periodic embedding coordinates would violate this equivalence, since $v$ and $v+m$ for integer $m$ need not remain equivalent after multiplication by $1-\eta\lambda$. Any group-parameter regularization must instead be well-defined on $G$. Ordinary real weights may be regularized consistently with the chosen experimental controls.
+
+\section{Effective numerical realization and admissibility}\label{app:effective}
+For the purposes of this proposal, effectivity means that there is a specified numerical representation permitting approximation of group elements and the operations required by the chosen model to controlled accuracy. In particular, group multiplication, inversion, the Lie algebra and Lie exponential must be effectively accessible; the chosen forward maps and their relevant derivatives must also be implementable for gradient-based learning. No polynomial-time or practical-efficiency bound is imposed on these primitives. Floating-point numerical representations need not be injective or exactly closed under arithmetic: implementations must control drift and respect group constraints to stated tolerances. We distinguish the abstract group from its concrete numerical realization, which is fixed as part of the protocol. There need not be a unique canonical realization for a given group.
+
+A faithful matrix realization is one possible implementation. Ado's theorem embeds each finite-dimensional real Lie algebra into some $\mathfrak{gl}_N(\R)$, but it does not imply that every Lie group is faithfully representable by finite matrices. For example, the universal cover of $\mathrm{SL}_2(\R)$ is not linear. Therefore LGLRH is not restricted to matrix Lie groups. When a matrix realization is used, the Lie exponential is the ordinary matrix exponential restricted to its Lie algebra. Closed-form group operations may be much cheaper than dense matrix implementations.
+
+For disconnected groups, $g\exp_G(\xi)$ lies in the component of $g$. Intrinsic continuous updates alone cannot change the component of a directly trainable element. This does not exclude disconnected groups from the formulation, but any experiment must specify component initialization or a separately justified discrete mechanism; the first pilot uses connected groups only.
+
+\section{A topological restriction of multiplicative residual blocks}\label{app:homotopy}
+\begin{proposition}
+For any continuous $h:G\to\g$, the map $P(g)=g\exp_G(h(g))$ is homotopic to $\id_G$.
+\end{proposition}
+\begin{proof}
+The continuous map $F:G\times[0,1]\to G$ given by $F(g,t)=g\exp_G(th(g))$ has endpoints $F(g,0)=g$ and $F(g,1)=P(g)$.
+\end{proof}
+A finite composition of such blocks retains this restriction. On the circle, maps $z\mapsto z^2$ or $z\mapsto z^{-1}$ cannot be represented globally by this form, since they have degrees $2$ and $-1$ rather than $1$. This is a limitation of the provisional architecture and not a restriction of LGLRH itself. It also does not preclude fitting a finite set of states or implementing a task by other choices of encoder and decoder. More general continuous group-valued processors are permitted.
+
+\begin{thebibliography}{9}
+\bibitem{mtlrh} S. Pongnakintr. \emph{The Mixed Toroidal Latent Representation Hypothesis: A proposal for a controlled ablation study}. Preliminary research note, 10 December 2026.
+\bibitem{absil2008} P.-A. Absil, R. Mahony, and R. Sepulchre. \emph{Optimization Algorithms on Matrix Manifolds}. Princeton University Press, 2008.
+\bibitem{becigneul2019} G. B\'ecigneul and O.-E. Ganea. Riemannian Adaptive Optimization Methods. ICLR, 2019. \url{https://arxiv.org/abs/1810.00760}
+\end{thebibliography}
+\end{document}
