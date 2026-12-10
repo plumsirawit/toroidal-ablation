@@ -114,3 +114,25 @@ mkdir -p "$report_dir"
 To regenerate the learning-curve table from the original JSONL logs, run
 `python3 notes/export_phase_one_curves.py /tmp/toroidal-ablation-study`.
 The archived table is sufficient for building the figures.
+
+## Phase I Attempt 2
+
+[PHASE1_ATTEMPT2.md](PHASE1_ATTEMPT2.md) specifies the fixed-update study.
+The new entry point is `python -m toroidal.attempt2`. The original
+`python -m toroidal.run` and Attempt 1 commands above reproduce the
+FLOP-budget experiments.
+
+Attempt 2 runs on zero-decay Adam for 30,000 successful updates per run.
+It uses the checked-in configuration in [configs/attempt2](configs/attempt2).
+The executed manifest and compact tables are recorded in
+[results/attempt2](results/attempt2). On the study host, the complete output
+root is `/var/tmp/toroidal-ablation-attempt2-spongn`. It contains the frozen
+plan, per-attempt status, compressed JSONL trajectories, selected and progress
+weight checkpoints, and portable spectral arrays. The checkpoint amendment
+also stores Adam sidecars and supports exact resumption from complete pairs.
+Earlier interrupted runs without Adam state restart from their recorded seed
+with prior attempts retained. Explicit `--retry-failed` permits retrying
+a recorded failure after investigating its cause.
+
+The completed pilot, frozen runtime, and exact execution and resumption
+commands are recorded in [notes/attempt2](notes/attempt2).
