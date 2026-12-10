@@ -277,14 +277,14 @@ def figures(out, config, rows, curve, estimates, mechanics, capacity=()):
 
 
 def percentage(number):
-    return f"{100*number:.1f}%"
+    return f"{100*number:.2f}%"
 
 
 def mean_field(rows, field):
     return mean(r[field] for r in rows)
 
 
-def reports(out, frozen, audit, rows, estimates, gate, capacity, intervention, alignment):
+def reports(out, frozen, audit, rows, estimates, gate, capacity, intervention, alignment, concentration=()):
     config=frozen["config"]
     methods=(
         f"The study used {config['steps']:,} FP32 Adam updates, batch size {config['batch_size']}, and "
@@ -308,15 +308,36 @@ def reports(out, frozen, audit, rows, estimates, gate, capacity, intervention, a
                      f"[{nats(r['simultaneous_low'])}, {nats(r['simultaneous_high'])}] | {r['classification']} |")
     supported=[r for r in estimates if r["classification"]=="practical gain"]
     harms=[r for r in estimates if r["classification"]=="harm"]
+    exclusions=sum(r["classification"]=="practical gain excluded" for r in estimates)
+    inconclusive=sum(r["classification"] in ("insufficient","inconclusive") for r in estimates)
     outcomes=(
         f"{len(supported)} of six contrasts cleared the 0.05-nat practical threshold with the simultaneous "
-        f"intervals. {len(harms)} intervals supported harm."
+        f"intervals. {len(harms)} intervals supported harm. {exclusions} additional contrasts excluded a gain "
+        f"of 0.05 nats, and {inconclusive} remained inconclusive."
     )
     if supported:
         targets=", ".join(f"{r['candidate']} on {r['task']}" for r in supported)
         outcomes+=f" The supported comparisons were {targets}."
         if {r["task"] for r in supported}=={"B-nc"}:
             outcomes+=" The observed benefit was confined to the task aligned with the Heisenberg product."
+    descriptive=[]
+    for task in config["tasks"]:
+        matches=[r for r in estimates if r["task"]==task and r["baseline"]=="R5" and r["gain"] is not None]
+        baseline_rows=[r for r in rows if (r["task"],r["group"])==(task,"R5")]
+        if not matches or not baseline_rows:
+            continue
+        baseline_accuracy=percentage(mean_field(baseline_rows,"terminal_test_accuracy"))
+        if task=="B-add":
+            descriptive.append(f"On B-add at d=5, R5 reached {baseline_accuracy} mean joint accuracy. "
+                               "The additive baseline was near saturation.")
+            continue
+        info=[]
+        for match in matches:
+            selection=[r for r in rows if (r["task"],r["group"])==(task,match["candidate"])]
+            accuracy=percentage(mean_field(selection,"terminal_test_accuracy"))
+            info.append(f"{accuracy} for {match['candidate']}")
+        descriptive.append(f"On B-nc at d=5, mean joint accuracy was {baseline_accuracy} for R5 and "
+                           f"{' and '.join(info)}. These accuracy differences are descriptive.")
     endpoint=["| Task | Group | Seeds | Parameters | Terminal test loss | Terminal joint | "
               "Selected test loss | Selected joint | Terminal train joint | B-nc reversal joint |",
               "|---|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
@@ -347,11 +368,27 @@ def reports(out, frozen, audit, rows, estimates, gate, capacity, intervention, a
         "Vocabulary and component maps are frozen, with an exact known-coordinate oracle for each task. "
         "Uniform joint chance is 0.137% for B-add and 0.049% for B-nc. These are uniform-guess references."
     )
+    uncovered=[]
+    for task,offsets in frozen.get("class_offsets",{}).items():
+        for part in ("validation","test"):
+            values=split[part]["class_frequencies"][task]
+            for j,classes in enumerate(values):
+                absent=[str(k-offsets[j]) for k,count in enumerate(classes) if not count]
+                if absent:
+                    uncovered.append(f"{task} component {j+1} {part} omits {', '.join(absent)}.")
+    if uncovered:
+        dataset+=" "+" ".join(uncovered)
     diagnostics=["| Task | Width | Group | Seeds | 30k validation joint | 100k train joint | 100k validation joint |",
                  "|---|---:|---|---:|---:|---:|---:|"]
+    gate_means=["| Task | Group | Mean training joint | Mean validation joint |",
+                "|---|---|---:|---:|"]
     fit_context=[]
     cap_config=config["diagnostic"]
     for task,info in gate["gate"].items():
+        for group,cell in info["means"].items():
+            train=percentage(cell["train"]) if cell["train"] is not None else "—"
+            validation=percentage(cell["validation"]) if cell["validation"] is not None else "—"
+            gate_means.append(f"| {task} | {group} | {train} | {validation} |")
         if info["triggered"]:
             for width in (config["width"],config["diagnostic"]["width"]):
                 for group in ("R3","H3"):
@@ -371,10 +408,12 @@ def reports(out, frozen, audit, rows, estimates, gate, capacity, intervention, a
                                    "in the context of that weak baseline.")
             if wide and all(r["train_joint_accuracy"] < cap_config["train_accuracy_threshold"] for r in wide):
                 fit_context.append(f"All {task} width-512 seeds remained below 80% joint training accuracy. "
-                                   "The bounded diagnostic leaves this benchmark uninformative about practical performance "
-                                   "with adequately fitted models.")
+                                   "The d=3 diagnostic remains uninformative about practical performance with "
+                                   "adequately fitted models.")
     mechanisms=["| Task | Group | Mean loss increase when brackets are removed | Exact prediction agreement |",
                 "|---|---|---:|---:|"]
+    probes=["| Task | Group | Embedding affine RMSE | Constant probe RMSE | Fusion prototype joint | Final prototype joint |",
+            "|---|---|---:|---:|---:|---:|"]
     for task in config["tasks"]:
         for group in config["groups"]:
             sub=[r for r in intervention if r["task"]==task and r["group"]==group
@@ -383,6 +422,13 @@ def reports(out, frozen, audit, rows, estimates, gate, capacity, intervention, a
                 delta=mean(r["disabled_loss"]-r["intact_loss"] for r in sub)
                 mechanisms.append(f"| {task} | {group} | {delta:.4f} | "
                                   f"{percentage(mean_field(sub,'exact_prediction_agreement'))} |")
+            tokens=[r for r in alignment if (r["task"],r["group"],r["step"])==(task,group,config["steps"])]
+            pairs=[r for r in concentration if (r["task"],r["group"],r["step"])==(task,group,config["steps"])]
+            if tokens and pairs:
+                probes.append(f"| {task} | {group} | {mean_field(tokens,'affine_rmse'):.3f} | "
+                              f"{mean_field(tokens,'constant_rmse'):.3f} | "
+                              f"{percentage(mean_field(pairs,'validation_joint_accuracy'))} | "
+                              f"{percentage(mean_field(pairs,'post_processor_validation_joint_accuracy'))} |")
     root=out.parent
     capacities="\n".join(diagnostics) if len(diagnostics)>2 else "The validation gate did not trigger."
     table="\n".join(table)
@@ -408,6 +454,8 @@ the shared split.
 
 {chr(10).join(endpoint)}
 
+{" ".join(descriptive)}
+
 The per-run tables include all component accuracies, joint and component margins,
 reversal-sensitive outcomes and the earliest minimum-validation-loss endpoint.
 The reversal column uses ordered pairs whose target changes when operands are
@@ -420,6 +468,8 @@ mean joint validation accuracy at width 128. The spec fixes both groups, the
 first four seeds, and the 100,000-step horizon. The width-512 checkpoints at
 30,000 and 100,000 compare capacity and horizon. The width-128 models continued
 from the original 30,000-step optimizer state.
+
+{chr(10).join(gate_means) if len(gate_means)>2 else ""}
 
 {capacities}
 
@@ -437,8 +487,11 @@ Adam moment norms and embedding-update displacements at scheduled milestones.
 The {len(alignment):,} embedding alignments used training-only probe tokens for
 fitting and disjoint vocabulary IDs for evaluation. The model's training pairs
 can contain any vocabulary ID. The class-centroid probes used only training
-pairs for fitting. Alignment and separation leave the implemented algorithm
-underdetermined.
+pairs for fitting. Distances use Euclidean storage coordinates, and the token
+targets are the original vocabulary triples. Alignment and separation leave
+the implemented algorithm underdetermined.
+
+{chr(10).join(probes) if len(probes)>2 else ""}
 
 The fixed-weight intervention turned off bracket terms in fusion and all
 residuals. The weights, width and decoder were held fixed. This tests the
@@ -466,7 +519,8 @@ Weights and moments are in `runs/` and `diagnostic/`. The portable index is
 `analysis/checkpoint-index.csv` with paths relative to the archive root,
 packet roles, SHA-256 hashes, byte sizes and resume availability. Raw curves
 reside next to the packets. The plots are `analysis/endpoints_and_resources.pdf`,
-`analysis/paired_contrasts.pdf` and `analysis/learning_and_mechanism.pdf`.
+`analysis/paired_contrasts.pdf`, `analysis/learning_and_mechanism.pdf` and
+`analysis/capacity_and_horizon.pdf` when the validation gate triggers.
 The [implementation record](notes/phase2/b/IMPLEMENTATION.md) gives launch,
 resume and export commands.
 """
@@ -478,6 +532,8 @@ resume and export commands.
 {outcomes}
 
 {table}
+
+{" ".join(descriptive)}
 
 The two tasks use the same token vocabulary and ordered-pair partitions. B-add
 uses coordinate addition. B-nc uses the noncommutative rank-one Heisenberg
@@ -533,7 +589,7 @@ def main():
            "checkpoint_count":len(index),"paired_rows":len(pairs),
            "completed_pairs":sum(r["status"]=="paired" for r in pairs)}
     write_json(out/"audit.json",audit)
-    reports(out,frozen,audit,rows,estimates,gate,capacity,intervention,alignment)
+    reports(out,frozen,audit,rows,estimates,gate,capacity,intervention,alignment,concentration)
     if args.repository:
         export=args.repository/"results/phase2/b"
         for name in ("audit.json","per_run.csv","contrasts.csv","paired_seeds.csv","capacity.csv",

@@ -1,0 +1,3 @@
+{"at": "2026-12-10T22:38:55.124191+00:00", "argv": ["/tmp/toroidal-ablation-cuda-venv/bin/python", "-m", "toroidal.phase2.b", "train", "--root", "/var/tmp/toroidal-ablation-phase2b-spongn", "--device", "cuda"]}
+{"at": "2026-12-10T23:18:08.252913+00:00", "argv": ["/tmp/toroidal-ablation-cuda-venv/bin/python", "-m", "toroidal.phase2.b", "diagnostic", "--root", "/var/tmp/toroidal-ablation-phase2b-spongn", "--device", "cuda"]}
+{"at": "2026-12-10T23:46:59.624326+00:00", "argv": ["/tmp/toroidal-ablation-cuda-venv/bin/python", "-m", "toroidal.phase2.b", "evaluate", "--root", "/var/tmp/toroidal-ablation-phase2b-spongn", "--device", "cuda"]}

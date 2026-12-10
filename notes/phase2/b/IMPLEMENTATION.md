@@ -8,6 +8,12 @@ the split, removing previously covered task/component classes. The
 manifest records each split's observed class counts, including any class
 absent from validation or test. The encoder receives categorical IDs.
 
+The frozen split has 10,155 training, 2,733 validation and 2,737 test
+ordered pairs. The deterministic coverage pass selected 30 unordered
+groups. The B-nc central labels −12 and +11 occur only in training.
+The +12 central label occurs in training and test. B-add covers every
+component class in each partition.
+
 ## Group operations and optimization
 
 The coordinate orders are `(x1,y1,z)` for H3, `(x1,y1,z,u1,u2)` for
