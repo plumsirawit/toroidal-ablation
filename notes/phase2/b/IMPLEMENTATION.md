@@ -50,7 +50,16 @@ architecture or training settings.
 The reference uses independent eager updates. The CUDA path captures ten
 ordinary sequential updates per graph, using independent model, Adam,
 minibatch, capture and stream state per seed. A group shares the device and
-training-phase elapsed time. The manifest records runtime, FP32 settings,
+training-phase elapsed time. The two 1,200-update pilots measured
+[six streams](../../../results/phase2/b/pilot-six.json) and
+[twelve streams](../../../results/phase2/b/pilot-twelve.json). Six streams
+had lower peak reserved memory (2,206 MiB in the pilot). Across the
+measured width-128 cells, the throughput ranges overlapped. The frozen
+group size is six. Pilot GPU timings include normal shared-host variation.
+
+The [manifest](../../../results/phase2/b/manifest.json) and
+[120-run plan](../../../results/phase2/b/plan.json) were frozen from
+revision `acd4ddb` on 10 December 2026. The manifest records runtime, FP32 settings,
 source hashes, initialization streams, pair IDs and order hashes. Main and
 diagnostic curves record full train/validation evaluation every 200 updates.
 
@@ -91,3 +100,9 @@ bash scripts/run_phase2_b.sh /var/tmp/toroidal-ablation-phase2b-spongn cuda
 The status command uses the same CLI with `status --root` and the
 archive path. The controller completes all training and the triggered
 validation diagnostic before accessing the main test partition.
+
+The recorded launch used the user service `toroidal-phase2b-spongn`.
+The freeze command is in the manifest. For a new reproduction, use that
+command with a fresh root and the recorded CUDA/PyTorch build. Use a
+separate checkout for the controller if preserving the published report
+in this checkout.
