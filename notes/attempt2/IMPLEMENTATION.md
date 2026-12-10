@@ -79,3 +79,77 @@ These corrections occurred before the study freeze.
 The [test log](../../results/attempt2/correctness.log) records tolerances,
 maximum observed errors, and reference results. Detailed timing pilots
 are in [results/attempt2](../../results/attempt2).
+
+## Execute or resume
+
+The [frozen manifest](../../results/attempt2/manifest.json) records the exact
+commands, initial training code commit, hashes and backend. The study root is
+`/var/tmp/toroidal-ablation-attempt2-spongn` on `willbanks`. It is private to the
+host account and lives outside the home quota. The service has uncapped
+task-level CPU quota and memory limits. Other host processes can share the
+accelerator and the CPU.
+
+Use the frozen command to resume an interrupted service. Include
+`--retry-failed` only for an investigated failure that merits retrying with
+the same protocol. Each restart preserves the prior attempt directory and
+starts the interrupted training trajectory from its original seed. On a
+fresh launch, the output root must be empty prior to freezing. For fresh
+reproduction, select a new root, run the correctness suite and pilots, and
+freeze the same settings there.
+
+Use the status command to read current completion counts without touching
+test metrics.
+
+```bash
+root=/var/tmp/toroidal-ablation-attempt2-spongn
+cpu=/tmp/toroidal-ablation-venv/bin/python
+"$cpu" -m toroidal.attempt2 status --root "$root"
+tail -n 20 "$root/execution.log"
+```
+
+The training service runs the three tranches, held-out evaluation, endpoint
+analysis and representation analysis in that order. After it exits cleanly,
+`scripts/finalize_attempt2.sh` audits every resolved run and publishes the
+reports and compact result tables to the repository. Its log is
+`finalization.log` in the durable root. If interrupted after analysis,
+regenerate the reports with:
+
+```bash
+"$cpu" -m toroidal.attempt2.report --root "$root" --repository "$PWD"
+```
+
+If a failed transient unit is still registered, clear its failed state
+with `systemctl --user reset-failed toroidal-attempt2-spongn.service` before
+reissuing the frozen launch command. Start the finalizer again if its earlier
+watch ended before a successful run. From the repository root:
+
+```bash
+systemd-run --user --unit=toroidal-attempt2-report-spongn --working-directory="$PWD" \
+  --setenv=ATTEMPT2_ANALYSIS_PYTHON=/tmp/toroidal-ablation-venv/bin/python \
+  bash scripts/finalize_attempt2.sh "$root" toroidal-attempt2-spongn.service
+```
+
+## Artifact formats
+
+Each run ID has an attempt directory with a status record, a compressed
+JSONL curve, and step-indexed PyTorch state dictionaries. The successful
+run's `trained.json` binds the validation-selected and terminal checkpoints
+to their recorded metrics. Evaluation outputs are separate from run
+trajectories. The study's test examples are opened by the evaluate stage.
+
+The spectral index gives the filename and the task, geometry, seed,
+operand table and checkpoint. In each NPZ file, periodic coherence has
+shape `[97, k]`, indexed by frequency 0 through 96 and zero-based periodic
+coordinate. The periodic frequency, maxima and adjusted p-value arrays
+index the same coordinates. The null array is the vector of 256
+shuffled-token maxima. Euclidean power has shape `[48, d-k]`, indexed by
+positive frequency 1 through 48 and zero-based Euclidean coordinate.
+Separate arrays identify the peak frequency and exact zero-variance
+coordinates. Checkpoint step 0, 5,000, 20,000 and both evaluation endpoints
+are analyzed, with overlapping checkpoints stored once.
+
+The unadjusted marginal endpoint intervals, seed-paired pointwise
+intervals and 114-contrast simultaneous intervals are distinct. The
+secondary accuracy plot reports pointwise intervals for within-seed
+differences. The supplementary learning-curve table and PDF cover every
+evaluated geometry and weight completed seeds equally.

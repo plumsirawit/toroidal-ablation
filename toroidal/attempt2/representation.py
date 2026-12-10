@@ -164,8 +164,10 @@ def latent_comparison(root, row, config, split):
     pairs, labels = examples(split["validation"], row["task"], cpu)
     targets = labels.numpy()
     rng = np.random.default_rng(6017)
-    anchors = rng.integers(len(pairs), size=1024)
-    equivalents = np.array([rng.choice(np.flatnonzero(targets == targets[i])) for i in anchors])
+    cohorts = {label: np.flatnonzero(targets == label) for label in np.unique(targets)}
+    eligible = [i for i, target in enumerate(targets) if len(cohorts[target]) > 1]
+    anchors = rng.choice(eligible, size=1024)
+    equivalents = np.array([rng.choice(cohorts[targets[i]][cohorts[targets[i]] != i]) for i in anchors])
     random = rng.integers(len(pairs), size=len(anchors))
     z = model.encoder_a(pairs[:, 0]) + model.encoder_b(pairs[:, 1])
     k = row["k"]

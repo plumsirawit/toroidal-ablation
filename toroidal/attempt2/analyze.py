@@ -6,7 +6,6 @@ import csv
 import gzip
 import itertools
 import json
-import math
 from pathlib import Path
 
 import matplotlib
@@ -74,6 +73,10 @@ def metrics_rows(runs):
                 row[f"{endpoint}_{split}_margin_median"] = data["margin_quantiles"][2]
                 row[f"{endpoint}_{split}_margin_positive_fraction"] = data["margin_positive_fraction"]
             row[f"{endpoint}_classifier_weight_norm"] = run[endpoint]["classifier_weight_norm"]
+        latent = run["terminal"]["latent"]["validation"][-1]
+        row["terminal_real_latent_rms"] = latent["real_coordinate_rms"]
+        row["terminal_periodic_feature_rms"] = latent.get("periodic_feature_rms")
+        row["terminal_gradient_norm_mean"] = run["terminal"]["gradient_norm"]["mean"]
         rows.append({**row, "overhead_seconds": run["end_to_end_seconds"] - run["terminal"]["training_seconds"]})
     return rows
 
@@ -100,6 +103,10 @@ def comparisons(rows, family, threshold):
             data = [row[metric] for row in group]
             item[metric] = float(np.mean(data))
             item[f"{metric}_ci_low"], item[f"{metric}_ci_high"] = interval(data)
+        for metric in ("terminal_real_latent_rms", "terminal_periodic_feature_rms",
+                       "terminal_gradient_norm_mean", "gpu_allocated_peak_bytes"):
+            selected = [row[metric] for row in group if row[metric] is not None]
+            item[metric] = float(np.mean(selected)) if selected else None
         for accuracy in (.5, .9, .99):
             item[f"fraction_ge_{accuracy:g}"] = float(np.mean([r["terminal_test_accuracy"] >= accuracy for r in group]))
         item["best_at_zero"] = sum(row["best_validation_step"] == 0 for row in group)
@@ -351,10 +358,14 @@ def study_figures(output, dims, summaries, pairs, per_run, config):
             ("Mean true-class margin", "terminal_test_margin_mean", 1),
             ("Test logit RMS", "terminal_test_logit_rms", 1),
             ("Classifier weight norm", "terminal_classifier_weight_norm", 1),
+            ("Euclidean latent RMS", "terminal_real_latent_rms", 1),
+            ("Periodic feature RMS", "terminal_periodic_feature_rms", 1),
+            ("Terminal gradient norm", "terminal_gradient_norm_mean", 1),
+            ("Shared GPU allocation (MiB)", "gpu_allocated_peak_bytes", 2**20),
         ):
             fig, axes = plot_grid(dims)
             for axis, d, task in facet(axes, dims, "Periodic fraction k/d"):
-                values = points(summaries, d, task)
+                values = [r for r in points(summaries, d, task) if r[metric] is not None]
                 axis.scatter([r["k_over_d"] for r in values], [r[metric] / scale for r in values], s=9, color=MAIN)
                 axis.set_ylabel(label)
             fig.tight_layout()
@@ -366,7 +377,18 @@ def curve_figures(root, output, dims, runs):
     groups = defaultdict(list)
     for run in runs:
         if run["tranche"] != "diagnostic":
-            groups[task_geometry(run)].append(load_curve(root, run))
+            records = [(r["step"], r["flops"], r["train"]["loss"], r["validation"]["loss"])
+                       for r in load_curve(root, run)]
+            groups[task_geometry(run)].append(np.array(records))
+    averaged, trace_rows = {}, []
+    for (task, d, k), curves in groups.items():
+        data = np.mean(curves, axis=0)
+        averaged[task, d, k] = data
+        trace_rows.extend({"task": task, "d": d, "k": k, "seeds": len(curves),
+                           "step": int(step), "flops": int(flops),
+                           "train_loss": train, "validation_loss": validation}
+                          for step, flops, train, validation in data)
+    write_csv(output / "mean_learning_curves.csv", trace_rows)
     with PdfPages(output / "learning_curves_all_geometries.pdf") as pdf:
         for xkey, xlabel, scale in (("step", "Optimizer updates", 1), ("flops", "Estimated training TFLOPs", 1e12)):
             for d in dims:
@@ -374,12 +396,12 @@ def curve_figures(root, output, dims, runs):
                 for j, task in enumerate(TASK_NAMES):
                     for i, endpoint in enumerate(("train", "validation")):
                         axis = axes[i, j]
-                        for key, curves in sorted(groups.items(), key=lambda item: item[0][2] in (0, 1, d)):
+                        for key, trace in sorted(averaged.items(), key=lambda item: item[0][2] in (0, 1, d)):
                             if key[:2] != (task, d):
                                 continue
                             k = key[2]
-                            x = [r[xkey] / scale for r in curves[0]]
-                            y = np.mean([[r[endpoint]["loss"] for r in trace] for trace in curves], axis=0)
+                            x = trace[:, 0 if xkey == "step" else 1] / scale
+                            y = trace[:, 2 if endpoint == "train" else 3]
                             color = {0: BASE, 1: MAIN, d: HIGHLIGHT}.get(k, "#b7bec8")
                             axis.plot(x, y, color=color, linewidth=1.05 if k in (0, 1, d) else .55,
                                       label=f"k={k}" if k in (0, 1, d) else None)
