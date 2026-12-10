@@ -83,3 +83,18 @@ Use validation curves, endpoint accuracy, resource measurements, and test
 performance for every configuration in the descriptive analysis. Report
 descriptive test rankings with the caveat that winners chosen from many
 configurations can have inflated observed gains.
+
+## Five-dimensional follow-up
+
+The follow-up uses intrinsic dimension 5 and sweeps all six values of k from
+0 through 5. Its configuration differs from the primary 32-dimensional
+configuration only in intrinsic dimension and the sweep grid. It uses the
+same data split, eight paired seeds, initialization rules, model family,
+three blocks, baseline width, optimizer schedule, and estimated training
+FLOP cap. The smaller models can take more optimizer steps within that cap.
+
+Use the same primary endpoint and practical threshold. Treat the five
+nonzero comparisons per task as a new family of ten for simultaneous 95%
+intervals and Holm-adjusted sensitivity tests. Compare each setting to the
+five-dimensional Euclidean baseline. Comparisons with the 32-dimensional
+study are descriptive.
