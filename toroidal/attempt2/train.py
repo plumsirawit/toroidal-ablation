@@ -12,6 +12,7 @@ import torch.nn.functional as F
 
 from toroidal.data import examples
 from toroidal.run import set_runtime
+from .checkpoint import adam_path, load_pair, prior_resume_point, restore_prefix, save_pair, snapshot
 from .metrics import check_finite, evaluate, latent_probe, validation_improves
 from .protocol import batch_digest, batch_indices, build_model, read_json, write_json
 
@@ -119,16 +120,19 @@ def new_attempt(directory):
 
 
 class RunRecorder:
-    def __init__(self, directory, spec, started):
+    def __init__(self, directory, spec, started, source_commit):
         self.spec = spec
         self.directory = directory
         self.started = started
+        self.resume = prior_resume_point(directory)
         self.attempt = new_attempt(directory)
         self.checkpoints = self.attempt / "checkpoints"
         self.status = {
             "run_id": spec["run_id"], "attempt": self.attempt.name, "state": "running",
             "started_at_utc": utc_now(), "completed_steps": 0, "last_finite_logged_step": None,
         }
+        if source_commit is not None:
+            self.status["source_commit"] = source_commit
         self.best = None
         self.record = None
         self.flush_status()
@@ -140,28 +144,58 @@ class RunRecorder:
         self.status.update(state="failed", ended_at_utc=utc_now(), reason=reason)
         self.flush_status()
 
-    def log(self, record, model, checkpoint_steps):
+    def restore(self, model, optimizer, fingerprint):
+        if self.resume is None:
+            return
+        old, pointer = self.resume
+        if pointer["batch_digest"] != fingerprint or pointer["run_id"] != self.spec["run_id"]:
+            raise ValueError("Checkpoint does not belong to the frozen run")
+        self.record, self.best = restore_prefix(old, pointer, self.attempt)
+        step = pointer["step"]
+        model_state, optimizer_state = load_pair(self.checkpoints / f"{step:05d}.pt")
+        model.load_state_dict(model_state)
+        optimizer.load_state_dict(optimizer_state)
+        if step and optimizer_updates(optimizer) != step:
+            raise ValueError("Adam state does not match the resume step")
+        self.best_state = load_pair(self.checkpoints / f"{self.best['step']:05d}.pt")
+        self.started -= self.record["wall_seconds"]
+        self.status.update(resumed_from=old.name, resumed_step=step,
+                           completed_steps=step, last_finite_logged_step=step)
+        self.flush_status()
+
+    def persist_best(self):
+        path = self.checkpoints / f"{self.best['step']:05d}.pt"
+        if not path.is_file() or not adam_path(path).is_file():
+            return save_pair(self.checkpoints, self.best["step"], self.best_state)
+        return path
+
+    def log(self, record, model, optimizer, checkpoint_steps, fingerprint):
         step = record["step"]
+        milestone = step in checkpoint_steps
         improves = validation_improves(record, self.best)
-        if step in checkpoint_steps or improves:
-            snapshot = state_on_cpu(model)
-            if step in checkpoint_steps:
-                torch.save(snapshot, self.checkpoints / f"{step:05d}.pt")
+        if milestone or improves:
+            state = snapshot(model, optimizer)
+            if milestone:
+                save_pair(self.checkpoints, step, state)
             if improves:
-                self.best, self.best_state = record, snapshot
+                self.best, self.best_state = record, state
         record["wall_seconds"] = time.perf_counter() - self.started
         with gzip.open(self.attempt / "curve.jsonl.gz", "at", compresslevel=3) as stream:
             stream.write(json.dumps(record, allow_nan=False) + "\n")
         self.record = record
         self.status["last_finite_logged_step"] = step
-        if step in checkpoint_steps:
+        if milestone:
+            self.persist_best()
+            write_json(self.attempt / "resume-point.json", {
+                "run_id": self.spec["run_id"], "step": step, "best_step": self.best["step"],
+                "batch_digest": fingerprint, "format": "pytorch-adam-sidecar-v1",
+            })
             self.flush_status()
 
-    def finish(self, fingerprint, checkpoint_steps):
+    def finish(self, fingerprint):
         spec, record, best = self.spec, self.record, self.best
         best_step = best["step"]
-        if best_step not in checkpoint_steps:
-            torch.save(self.best_state, self.checkpoints / f"{best_step:05d}.pt")
+        self.persist_best()
         result = {
             **spec, "attempt": self.attempt.name, "batch_hash": fingerprint, "best_validation_step": best_step,
             "terminal": record, "best": best,
@@ -169,6 +203,8 @@ class RunRecorder:
             "end_to_end_seconds": time.perf_counter() - self.started,
             "terminal_checkpoint": f"{self.attempt.name}/checkpoints/{spec['steps']:05d}.pt",
             "best_checkpoint": f"{self.attempt.name}/checkpoints/{best_step:05d}.pt",
+            "terminal_optimizer": f"{self.attempt.name}/checkpoints/{spec['steps']:05d}.adam.pt",
+            "best_optimizer": f"{self.attempt.name}/checkpoints/{best_step:05d}.adam.pt",
             "curve": f"{self.attempt.name}/curve.jsonl.gz", "finished_at_utc": utc_now(),
         }
         write_json(self.directory / "trained.json", result)
@@ -186,7 +222,7 @@ def train_run(root, spec, config, split, probe, device, mode, expected_batch_has
     return results[0]
 
 
-def train_group(root, specs, config, split, probe, device, mode, fingerprints, on_progress=None):
+def train_group(root, specs, config, split, probe, device, mode, fingerprints, on_progress=None, source_commit=None):
     started = time.perf_counter()
     done, active = [], []
     for spec in specs:
@@ -195,7 +231,7 @@ def train_group(root, specs, config, split, probe, device, mode, fingerprints, o
         if final_file.is_file():
             done.append(read_json(final_file))
         else:
-            active.append(RunRecorder(directory, spec, started))
+            active.append(RunRecorder(directory, spec, started, source_commit))
     if not active:
         return done
     try:
@@ -234,11 +270,21 @@ def _fit(runs, config, split, probe, device, mode, expected_hashes, on_progress)
         engine = StepEngine(model, optimizer, data["train"], device, mode)
         series, = indices
 
-    training_seconds, previous = 0.0, 0
+    optimizers = [item.optimizer for item in engine.engines] if mode == "streams" else [engine.optimizer]
+    for run, model, optimizer, fingerprint in zip(runs, models, optimizers, fingerprints, strict=True):
+        run.restore(model, optimizer, fingerprint)
+    prior_steps = {run.record["step"] if run.record else -1 for run in runs}
+    if len(prior_steps) != 1:
+        raise ValueError("Concurrent trajectories must resume from the same update")
+    resumed = prior_steps.pop()
+    previous = max(resumed, 0)
+    training_seconds = max(run.record["training_seconds"] if run.record else 0.0 for run in runs)
     checkpoint_steps = {0, base["steps"], *config["milestones"]}
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
     for step in log_steps(config):
+        if step <= resumed:
+            continue
         norms = None
         if step:
             segment = time.perf_counter()
@@ -276,7 +322,7 @@ def _fit(runs, config, split, probe, device, mode, expected_hashes, on_progress)
                 record["gpu_allocated_peak_bytes"] = torch.cuda.max_memory_allocated(device)
                 record["gpu_reserved_peak_bytes"] = torch.cuda.max_memory_reserved(device)
                 record["gpu_memory_scope"] = "execution_group"
-            run.log(record, model, checkpoint_steps)
+            run.log(record, model, optimizers[i], checkpoint_steps, fingerprints[i])
             if step in checkpoint_steps and on_progress is not None:
                 on_progress(run.spec, record)
         previous = step
@@ -286,7 +332,7 @@ def _fit(runs, config, split, probe, device, mode, expected_hashes, on_progress)
     updates = engine.updates_completed() if mode == "streams" else optimizer_updates(engine.optimizer)
     if updates != base["steps"]:
         raise RuntimeError("Adam did not complete exactly the planned updates for all parameters")
-    return [run.finish(fingerprint, checkpoint_steps)
+    return [run.finish(fingerprint)
             for run, fingerprint in zip(runs, fingerprints, strict=True)
             if run.status["state"] == "running"]
 

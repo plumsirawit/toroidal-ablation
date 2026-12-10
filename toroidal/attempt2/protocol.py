@@ -37,7 +37,7 @@ def write_json(path, payload):
 def source_hashes():
     files = [REPO / "toroidal" / name for name in ("model.py", "data.py", "run.py")]
     files.extend(Path(__file__).with_name(name)
-                 for name in ("protocol.py", "metrics.py", "train.py", "parallel.py", "__main__.py"))
+                 for name in ("protocol.py", "metrics.py", "train.py", "parallel.py", "checkpoint.py", "__main__.py"))
     files.append(REPO / "tests/test_attempt2.py")
     return {str(path.relative_to(REPO)): digest(path.read_bytes()) for path in files}
 
@@ -159,7 +159,7 @@ def freeze(root, config, device, engine, pilot, commands, start_epoch, deviation
         "split_hash": split_digest(split), "batch_hashes": fingerprints,
         "hardware": environment, "engine": engine, "pilot": pilot, "commands": commands,
         "frozen_at_utc": start_epoch, "deviations": list(deviations),
-        "restart_policy": "Restart an interrupted run from its original seed and retain prior attempts.",
+        "restart_policy": "Resume from the latest complete model and Adam pair, or restart from seed if none exists.",
         "tranche_counts": {key: sum(s["tranche"] == key for s in specs)
                            for key in ("core", "remaining", "diagnostic")},
         "diagnostic_reuse_run_ids": [
@@ -175,12 +175,50 @@ def freeze(root, config, device, engine, pilot, commands, start_epoch, deviation
     return manifest
 
 
+def register_checkpoint_source(root, reason, utc):
+    """Record an artifact-only handoff without rewriting the frozen study manifest."""
+    manifest_path = root / "manifest.json"
+    manifest = read_json(manifest_path)
+    original = manifest["source_hashes"]
+    revised = source_hashes()
+    for name in ("toroidal/model.py", "toroidal/data.py", "toroidal/run.py",
+                 "toroidal/attempt2/metrics.py", "toroidal/attempt2/parallel.py"):
+        if original.get(name) != revised.get(name):
+            raise ValueError(f"Checkpoint amendment cannot change shared computation: {name}")
+    actual_commands = manifest["commands"]
+    commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=REPO, text=True).strip()
+    target = root / "checkpoint-amendment.json"
+    if target.exists():
+        raise FileExistsError("The checkpoint amendment is already recorded")
+    amendment = {
+        "original_manifest_sha256": digest(manifest_path.read_bytes()),
+        "original_code_commit": manifest["code_commit"],
+        "plan_hash": manifest["plan_hash"],
+        "source_commit": commit, "source_hashes": revised,
+        "registered_at_utc": utc, "request": reason,
+        "training_change": "None. Artifact format and recovery after interruption only.",
+        "legacy_policy": "Keep all weights; Adam moments were not archived at positive updates.",
+        "new_policy": "Save model and Adam sidecars at initialization, milestones and validation-selected steps.",
+        "launch": actual_commands["launch"],
+    }
+    write_json(target, amendment)
+    return amendment
+
+
 def frozen_inputs(root):
     manifest = read_json(root / "manifest.json")
     specs = read_json(root / "plan.json")
     split = read_json(root / "split.json")
-    if source_hashes() != manifest["source_hashes"]:
-        raise ValueError("Restore the frozen training source before starting or resuming")
+    current = source_hashes()
+    if current != manifest["source_hashes"]:
+        source_amendment = root / "checkpoint-amendment.json"
+        if not source_amendment.is_file():
+            raise ValueError("Restore the frozen training source before starting or resuming")
+        amendment = read_json(source_amendment)
+        if (amendment["original_manifest_sha256"] != digest((root / "manifest.json").read_bytes())
+                or amendment["plan_hash"] != manifest["plan_hash"] or amendment["source_hashes"] != current):
+            raise ValueError("Checkpoint source differs from the registered amendment")
+        manifest["checkpoint_source_commit"] = amendment["source_commit"]
     if digest(json.dumps(specs, sort_keys=True).encode()) != manifest["plan_hash"]:
         raise ValueError("The run plan differs from the frozen plan")
     if split_digest(split) != manifest["split_hash"]:

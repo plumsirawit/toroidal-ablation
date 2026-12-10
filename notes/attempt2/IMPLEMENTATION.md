@@ -153,3 +153,31 @@ intervals and 114-contrast simultaneous intervals are distinct. The
 secondary accuracy plot reports pointwise intervals for within-seed
 differences. The supplementary learning-curve table and PDF cover every
 evaluated geometry and weight completed seeds equally.
+
+## Checkpoint retention amendment
+
+The requested optimizer archive supplements the original frozen manifest
+without editing its plan or experimental settings. The initial launcher
+used the specification's deterministic restart policy. That version
+recorded model weights at initialization, every prescribed milestone
+and the minimum-validation-loss endpoint. Its positive-step Adam moments
+were never written to disk and cannot be recovered from its model weights.
+Those finished runs are retained exactly as recorded.
+
+Under the amendment, the same model weight files have companion
+`*.adam.pt` files with Adam parameters and first and second moments. Step
+zero has the optimizer configuration and an empty state. A committed
+resume-point record binds the checkpoint pair, update cursor, best
+validation state and batch-index digest. On interruption the trainer
+resumes from the most recent complete pair, restores the validation
+selection and curve prefix, and retains the earlier attempt. Legacy
+interrupted runs without a checkpoint pair still restart from seed.
+Completed runs are skipped in both modes.
+
+The full report names the durable `analysis/checkpoint-index.csv`. Paths
+in the index are relative to the study root. The index differentiates
+initialization, milestone, terminal, validation-selected and archived
+checkpoints. It includes optimizer availability, the batch cursor, and
+file sizes and SHA-256 hashes when verified. The root also contains a
+checkpoint amendment linking the new source to the original manifest,
+and a handoff record identifying all previously completed runs.

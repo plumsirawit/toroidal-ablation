@@ -14,9 +14,10 @@ import torch
 
 from toroidal.data import examples
 from toroidal.run import hardware
+from .checkpoint import prior_resume_point
 from .metrics import evaluate
 from .protocol import (DEFAULT_CONFIG, config_split, diagnostic_split, freeze,
-                       frozen_inputs, plan, read_json, specification, write_json)
+                       frozen_inputs, plan, read_json, register_checkpoint_source, specification, write_json)
 from .train import load_checkpoint, runtime, train_group, train_run, utc_now
 
 
@@ -29,9 +30,9 @@ def jobspec_matches(spec, tranche):
 
 
 def train_job(job):
-    root, specs, config, split, probe, device, mode, fingerprints = job
+    root, specs, config, split, probe, device, mode, fingerprints, source_commit = job
     runtime(device)
-    result = train_group(root, specs, config, split, probe, device, mode, fingerprints, progress)
+    result = train_group(root, specs, config, split, probe, device, mode, fingerprints, progress, source_commit)
     return f"{len(result)}/{len(specs)} trained", specs[0]["run_id"]
 
 
@@ -96,12 +97,14 @@ def run_train(root, manifest, specs, split, probe, args):
         groups = defaultdict(list)
         for spec in todo:
             key = tuple(spec[field] for field in ("task", "d", "k", "init", "learning_rate"))
-            groups[key].append(spec)
+            previous = prior_resume_point(root / "runs" / spec["run_id"])
+            groups[(*key, previous[1]["step"] if previous else -1)].append(spec)
         batches = list(groups.values())
     else:
         batches = [[spec] for spec in todo]
     jobs = [(root / "runs", group, config, training, probe, args.device, args.engine,
-             manifest["batch_hashes"]) for group in batches]
+             manifest["batch_hashes"], manifest.get("checkpoint_source_commit", manifest["code_commit"]))
+            for group in batches]
     if args.workers == 1:
         for result in map(train_job, jobs):
             print(*result, flush=True)
@@ -146,7 +149,7 @@ def run_evaluate(root, manifest, specs, split, args):
 
 def arguments():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("plan", "pilot", "freeze", "train", "status", "evaluate"))
+    parser.add_argument("action", choices=("plan", "pilot", "freeze", "amend-checkpoints", "train", "status", "evaluate"))
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
     parser.add_argument("--device", type=torch.device, default=torch.device("cpu"), choices=list(map(torch.device, ("cpu", "cuda"))))
@@ -155,6 +158,7 @@ def arguments():
     parser.add_argument("--pilot-steps", type=int, default=400)
     parser.add_argument("--pilot-report", action="append", type=Path, default=[])
     parser.add_argument("--execution-record", type=Path)
+    parser.add_argument("--reason")
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--retry-failed", action="store_true")
     parser.add_argument("--with-failures", action="store_true")
@@ -169,6 +173,11 @@ def arguments():
 def main():
     args = arguments()
     root = args.root
+    if args.action == "amend-checkpoints":
+        if not args.reason:
+            raise ValueError("The checkpoint amendment requires a recorded reason")
+        register_checkpoint_source(root, args.reason, utc_now())
+        return
     if args.action == "status":
         rows = status_rows(root, read_json(root / "plan.json"))
         for key in ("core", "remaining", "diagnostic"):

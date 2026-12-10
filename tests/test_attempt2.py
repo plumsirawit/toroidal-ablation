@@ -240,3 +240,58 @@ class Attempt2Tests(unittest.TestCase):
                 self.assertEqual(optimizer_updates(optimizer), 80)
             self.assertEqual(streams.updates_completed(), 80)
         print(f"FP32 independent CUDA streams atol=rtol=3e-6, max {max(errors):.4g}", flush=True)
+
+    def resume_comparison(self, device, mode):
+        from toroidal.attempt2.checkpoint import create_index, load_pair, verify_optimizer
+        from toroidal.attempt2.train import train_group
+        config = {**self.config, "stopping": {"mode": "updates", "steps": 80},
+                  "milestones": [40, 80], "log_every": 20, "batch_size": 64}
+        train = {key: self.split[key] for key in ("train", "validation")}
+        probe = diagnostic_split(train, config)
+        specs = [specification(config, 5, 2, "modular", seed, "core")
+                 for seed in ((52, 79) if mode == "streams" else (52,))]
+
+        def interrupt(spec, record):
+            if record["step"] == 40 and spec["seed"] == specs[-1]["seed"]:
+                raise InterruptedError("simulated interruption after a committed checkpoint")
+
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            standalone = root / "standalone"
+            recovered = root / "recovered"
+            reference = train_group(standalone, specs, config, train, probe, device, mode, {})
+            with self.assertRaises(InterruptedError):
+                train_group(recovered / "runs", specs, config, train, probe, device, mode, {}, interrupt)
+            replayed = train_group(recovered / "runs", specs, config, train, probe, device, mode, {})
+            write_json(recovered / "plan.json", specs)
+            write_json(recovered / "manifest.json", {"config": config, "code_commit": "test",
+                       "batch_hashes": {str(row["seed"]): row["batch_hash"] for row in reference}})
+            counts = create_index(recovered, recovered / "index.csv", verify=True)
+            self.assertEqual(counts["trained_with_complete_adam"], len(specs))
+            for expected, actual in zip(reference, replayed, strict=True):
+                run_id = expected["run_id"]
+                self.assertEqual(actual["attempt"], "attempt-002")
+                self.assertEqual(actual["best_validation_step"], expected["best_validation_step"])
+                a = standalone / run_id / expected["terminal_checkpoint"]
+                b = recovered / "runs" / run_id / actual["terminal_checkpoint"]
+                self.assertGreater(verify_optimizer(b.with_suffix(".adam.pt"), 80), 0)
+                (model_a, optimizer_a), (model_b, optimizer_b) = load_pair(a), load_pair(b)
+                self.assertTrue(all(torch.equal(model_a[key], model_b[key]) for key in model_a))
+                for key, values in optimizer_a["state"].items():
+                    for field, value in values.items():
+                        self.assertTrue(torch.equal(value, optimizer_b["state"][key][field]), (key, field))
+                self.assertEqual(expected["terminal"]["train"], actual["terminal"]["train"])
+                self.assertEqual(expected["terminal"]["validation"], actual["terminal"]["validation"])
+                with gzip.open(b.parents[1] / "curve.jsonl.gz", "rt") as stream:
+                    self.assertEqual([json.loads(line)["step"] for line in stream], [0, 20, 40, 60, 80])
+            print(f"Checkpoint restart reproduced weights, Adam moments, and metrics exactly on {device}",
+                  flush=True)
+
+    def test_resume_adam_checkpoint_cpu(self):
+        self.resume_comparison(CPU, "eager")
+
+    @unittest.skipUnless(os.getenv("ATTEMPT2_TEST_CUDA") == "1", "Enable with ATTEMPT2_TEST_CUDA=1")
+    def test_resume_adam_checkpoint_cuda(self):
+        device = torch.device("cuda")
+        runtime(device)
+        self.resume_comparison(device, "streams")

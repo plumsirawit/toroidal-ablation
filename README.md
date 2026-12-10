@@ -128,10 +128,11 @@ The executed manifest and compact tables are recorded in
 [results/attempt2](results/attempt2). On the study host, the complete output
 root is `/var/tmp/toroidal-ablation-attempt2-spongn`. It contains the frozen
 plan, per-attempt status, compressed JSONL trajectories, selected and progress
-weight checkpoints, and portable spectral arrays. The study restarts an
-interrupted run from its recorded seed and retains evidence of the
-previous attempt. Explicit `--retry-failed` also permits retrying a recorded
-failure after investigating its cause.
+weight checkpoints, and portable spectral arrays. The checkpoint amendment
+also stores Adam sidecars and supports exact resumption from complete pairs.
+Earlier interrupted runs without Adam state restart from their recorded seed
+with prior attempts retained. Explicit `--retry-failed` permits retrying
+a recorded failure after investigating its cause.
 
 The completed pilot, frozen runtime, and exact execution and resumption
 commands are recorded in [notes/attempt2](notes/attempt2).

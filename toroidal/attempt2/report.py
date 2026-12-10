@@ -9,6 +9,7 @@ from pathlib import Path
 import shutil
 from statistics import mean
 
+from .checkpoint import create_index
 from .protocol import read_json
 
 
@@ -104,7 +105,7 @@ def results_narrative(summary):
     return "\n".join(lines), bool(support)
 
 
-def report_text(root, manifest, status, summary, diagnostic, coherence_index):
+def report_text(root, manifest, status, summary, diagnostic, coherence_index, per_run):
     config = manifest["config"]
     steps = config["stopping"]["steps"]
     conclusions, supported = results_narrative(summary)
@@ -112,6 +113,11 @@ def report_text(root, manifest, status, summary, diagnostic, coherence_index):
     labels = ", ".join(f"{count} {label}" for label, count in sorted(counts.items()))
     periodic = [row for row in coherence_index if row["step"] == str(steps) and row["table_adjusted_p"]]
     p_small = sum(float(row["table_adjusted_p"]) <= .05 for row in periodic)
+    primary_runs = [row for row in per_run if row["tranche"] != "diagnostic"]
+    best_at_start = sum(int(row["best_validation_step"]) == 0 for row in primary_runs)
+    max_mismatch = max((abs(float(row["relative_parameter_mismatch"])) for row in primary_runs), default=0)
+    best_test_gain = sum(float(row["best_test_loss"]) < float(row["terminal_test_loss"])
+                         for row in primary_runs)
     next_step = ("A fresh, separately frozen split and seed study would test the benefit independently."
                  if supported else "A further mechanistic study could distinguish learning dynamics, "
                  "phase structure, and readout behavior while holding the architecture fixed.")
@@ -138,6 +144,8 @@ All completed runs used {steps:,} zero-decay Adam updates, batch size 256,
 FP32, and the common validation logging schedule. The primary outcome is
 terminal test cross-entropy. The validation-selected checkpoint uses
 minimum validation cross-entropy, with ties assigned to the earliest step.
+The largest absolute within-task-and-dimension parameter mismatch was
+{max_mismatch:.3%} among evaluated main runs.
 
 The audit checked sampled-batch fingerprints, successful update counts,
 analytical compute, selection, checkpoint availability, and test-set
@@ -159,6 +167,12 @@ Simultaneous interval classifications were {labels or 'unavailable'}.
 A bound below 0.05 nats excludes a benefit of that size under the interval
 model. The sign-test sensitivity has limited power with eight paired seeds
 and a Holm correction over the planned family.
+
+The validation rule selected initialization in {best_at_start:,} of
+{len(primary_runs):,} evaluated main runs. The selected checkpoint had lower
+test loss than the terminal checkpoint in {best_test_gain:,} runs. The
+per-configuration table reports the fractions reaching 50%, 90%, and 99%
+terminal test accuracy, and per-run tables retain both endpoints.
 
 ## Initialization and learning-rate diagnostic
 
@@ -235,7 +249,27 @@ def main():
     diagnostic = table_data(analysis / "initialization_learning_rate.csv")
     spectra = table_data(analysis / "embedding_spectra_index.csv")
     assert not audited or spectra, "Missing representation diagnostics"
-    report = report_text(root, manifest, status, summary, diagnostic, spectra)
+    per_run = table_data(analysis / "per_run.csv")
+    report = report_text(root, manifest, status, summary, diagnostic, spectra, per_run)
+    index = create_index(root, analysis / "checkpoint-index.csv", verify=True)
+    report += f"""
+## Checkpoint archive
+
+The machine-readable checkpoint index is {analysis / 'checkpoint-index.csv'}.
+Paths in the index are relative to {root}. The index lists the run, attempt,
+step, checkpoint roles, model and Adam paths, file sizes, SHA-256 hashes,
+and frozen batch-order fingerprint. It covers initialization, all six
+milestones, validation-selected checkpoints, and retained interrupted attempts.
+
+The archive contains {index['weights']:,} model checkpoints, of which
+{index['with_adam']:,} have Adam sidecars. {index['trained_with_complete_adam']:,}
+of {index['trained_runs']:,} trained runs have complete Adam archives.
+Older positive-step checkpoints without Adam state are marked explicitly.
+The checkpoint amendment changed artifact retention after training had
+begun. Previously completed runs were preserved and were never retrained
+to reconstruct Adam moments. The original frozen training settings remain
+in effect.
+"""
     (analysis / "REPORT-ATTEMPT2.md").write_text(report)
     conclusions, _ = results_narrative(summary)
     (analysis / "SCIENTIFIC-NOTE.md").write_text(
@@ -248,7 +282,7 @@ def main():
         results = repo / "results/attempt2"
         for name in ("summary.csv", "per_run.csv", "paired_seeds.csv",
                      "initialization_learning_rate.csv", "attempt1_terminal_comparison.csv",
-                     "analysis_status.json"):
+                     "analysis_status.json", "checkpoint-index.json"):
             if (analysis / name).is_file():
                 copy_atomically(analysis / name, results / name)
         copy_atomically(analysis / "REPORT-ATTEMPT2.md", repo / "REPORT-ATTEMPT2.md")
