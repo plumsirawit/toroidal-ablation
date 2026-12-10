@@ -10,6 +10,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.ticker import MaxNLocator
 import numpy as np
 from scipy import fft
 import torch
@@ -251,6 +252,7 @@ def search_pages(root,out,runs,spectra):
                 entropy=[a["selection"]["entropy"][layer] for a in curve]
                 axes[layer,0].imshow(p.T,aspect="auto",origin="lower",extent=(steps[0],steps[-1],-4.5,4.5),
                                      cmap="viridis",vmin=0,vmax=1)
+                axes[layer,0].xaxis.set_major_locator(MaxNLocator(nbins=4,integer=True))
                 axes[layer,0].set(ylabel=f"Layer {layer+1} degree",title="Probability" if not layer else "")
                 axes[layer,2].plot(steps,entropy,lw=.9)
                 axes[layer,2].set(ylabel="Entropy (nats)",title="Entropy" if not layer else "")
@@ -275,7 +277,8 @@ def search_pages(root,out,runs,spectra):
                 subset=[q for q in rows if q["run_id"]==run["run_id"] and q["layer"]==layer+1]
                 for degree in range(-4,5):
                     data=[q for q in subset if q["degree"]==degree and q["conditional_loss"] is not None]
-                    axes[layer,1].plot([q["step"] for q in data],[q["conditional_loss"] for q in data],lw=.6)
+                    axes[layer,1].plot([q["step"] for q in data],[q["conditional_loss"] for q in data],
+                                      lw=.6,label=str(degree))
                 axes[layer,1].set(ylabel="Loss (nats)",title="Conditional loss by degree" if not layer else "")
             axes[3,0].step(steps,[a["map_product"] for a in curve],lw=.9)
             axes[3,0].set(ylabel="MAP product")
@@ -289,7 +292,10 @@ def search_pages(root,out,runs,spectra):
             for ax in axes[-1]:
                 ax.set_xlabel("Backbone updates")
             fig.suptitle(run["run_id"]+" · MAP and sampled degree diagnostics")
-            fig.tight_layout()
+            handles,labels=axes[0,1].get_legend_handles_labels()
+            fig.legend(handles,labels,title="Degree in conditional loss plots",
+                       loc="lower center",ncol=9,frameon=False,fontsize=8)
+            fig.tight_layout(rect=(0,.055,1,1))
             pdf.savefig(fig)
             plt.close(fig)
     write_csv(out/"degree_interval_profiles.csv",rows)

@@ -1,0 +1,2 @@
+{"at": "2026-12-10T19:56:35.611866+00:00", "argv": ["/tmp/toroidal-ablation-cuda-venv/bin/python", "-m", "toroidal.attempt3", "train", "--root", "/var/tmp/toroidal-ablation-attempt3-spongn", "--device", "cuda"]}
+{"at": "2026-12-10T20:46:24.661001+00:00", "argv": ["/tmp/toroidal-ablation-cuda-venv/bin/python", "-m", "toroidal.attempt3", "evaluate", "--root", "/var/tmp/toroidal-ablation-attempt3-spongn", "--device", "cuda"]}

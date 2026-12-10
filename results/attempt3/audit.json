@@ -1,0 +1,8 @@
+{
+  "planned": 256,
+  "trained": 256,
+  "failed": 0,
+  "checkpoint_count": 2486,
+  "paired_rows": 464,
+  "complete_pairs": 464
+}

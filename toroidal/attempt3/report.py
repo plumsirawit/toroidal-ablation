@@ -46,6 +46,7 @@ def outcome_lines(summary):
 def contrasts_text(contrasts):
     supported=[r for r in contrasts if r["classification"]=="meaningful gain"]
     harm=[r for r in contrasts if r["classification"]=="harm"]
+    excluded=[r for r in contrasts if r["classification"]=="practical gain excluded"]
     lines=[]
     for base,title in (("E00","Euclidean baseline"),("F06","degree-one toroidal control")):
         chosen=[r for r in supported if r["baseline"]==base]
@@ -61,9 +62,15 @@ def contrasts_text(contrasts):
     if harm:
         lines.append("The following comparisons had simultaneous intervals entirely below zero.")
         lines.append("")
-        lines.extend(f"- {r['task']}, {r['arm']} versus {r['baseline']}, "
+        lines.extend(f"- {'Ordinary' if r['task']=='integer' else 'Modular'} addition, {r['arm']} versus {r['baseline']}, "
                      f"gain {num(r['gain'])} nats [{num(r['simultaneous_low'])}, {num(r['simultaneous_high'])}]."
                      for r in harm)
+        lines.append("")
+    for r in excluded:
+        task="ordinary" if r["task"]=="integer" else "modular"
+        lines.append(f"For {task} addition, {r['arm']} versus {r['baseline']} had a simultaneous upper "
+                     f"limit of {num(r['simultaneous_high'])} nats, below the 0.05-nat practical threshold.")
+    if excluded:
         lines.append("")
     return "\n".join(lines), any(r["baseline"]=="E00" for r in supported)
 
@@ -99,6 +106,8 @@ def mechanism_text(out, per_run):
     terminal_steps={r["run_id"]:r["terminal_step"] for r in per_run}
     end=[r for r in spectra if r["step"]==terminal_steps.get(r["run_id"]) and r["table"]=="A" and r["p_shared_max"]]
     p_count=sum(float(r["p_shared_max"])<=.05 for r in end)
+    stochastic_end=[r for r in end if r["arm"]=="S00"]
+    stochastic_hits=sum(float(r["p_shared_max"])<=.05 for r in stochastic_end)
     lookup={(r["run_id"],r["state_layer"]):r for r in diagnostic
             if r["step"]==terminal_steps.get(r["run_id"]) and r["task"]=="modular" and r["ideal_phase_validation_error_median"]}
     post=[float(r["ideal_phase_validation_error_median"]) for (_,layer),r in lookup.items() if layer=="3"]
@@ -107,8 +116,9 @@ def mechanism_text(out, per_run):
                  if r["state_layer"]=="3" and r["lift_error_within_tolerance"]]
     lift_summary=f"{lift_checks.count('True')} of {len(lift_checks)} dense circle probes met the FP64 lift-error tolerance of 1e-7."
     return (
-        f"At the terminal checkpoint, {p_count} of {len(end)} analyzed modular circle models had a shared-harmonic "
-        "row-shuffle max-test p-value at most 0.05. This per-checkpoint calibration spans the 16 harmonics and "
+        f"At the terminal checkpoint, {p_count-stochastic_hits} of {len(end)-len(stochastic_end)} modular fixed-circle models "
+        f"and {stochastic_hits} of {len(stochastic_end)} modular S00 models had a shared-harmonic row-shuffle "
+        "max-test p-value at most 0.05. This per-checkpoint calibration spans the 16 harmonics and "
         "96 nonzero frequencies, and the across-run count is exploratory. The indexed arrays retain both "
         f"embedding spectra, phase offsets and branch residuals. {post_summary}\n\n"
         "Scalar phase prototypes and ideal characters were fitted with training examples. Validation errors are "
@@ -141,13 +151,15 @@ def degree_text(root,out,per_run):
     order=Counter(int(r["first_entropy_below_half_nat"]) <= int(r["first_shared_harmonic_step"])
                   for r in timing if r["first_shared_harmonic_step"] and r["first_entropy_below_half_nat"])
     timing_text=(f"In the logged trajectories, {len(before_anneal)} of {len(timing)} layers reached entropy below "
-                 f"0.5 nats before the temperature reached zero at step 25,000. In the {order.total()} modular "
-                 f"layers where both signals were recorded, entropy first passed that threshold at or before the "
-                 f"first significant shared-harmonic checkpoint in {order[True]} layers. Harmonics were measured "
-                 "at fewer checkpoints, so these timings are descriptive. ")
+                 f"0.5 nats before the temperature reached zero at step 25,000. ")
+    if order:
+        timing_text+=(f"Among the {order.total()} modular layers with both signals, {order[True]} reached the "
+                      "entropy threshold by the first significant shared-harmonic checkpoint. Harmonics were "
+                      "measured at fewer checkpoints, so these timings are descriptive. ")
     return ("Each run deployed its current MAP triple for evaluation. The terminal distribution had "
             f"{zero} runs with at least one zero degree and {high} with absolute product greater than four. "
-            f"Terminal layer entropies ranged over {entropy}. {timing_text}See the archived probability traces, empirical "
+            f"Terminal layer entropies ranged over {entropy}. Uniform entropy is 2.197 nats. {timing_text}"
+            "See the archived probability traces, empirical "
             "degree frequencies and conditional loss profiles for the timing of specialization. The fixed "
             "controls were trained independently. Some learned triples have no independently trained counterpart.\n\n"
             +"\n".join(rows))
@@ -176,6 +188,32 @@ def stochastic_contrasts(contrasts):
     return "\n".join(rows)
 
 
+def descriptive_results(summary, per_run):
+    lines=[]
+    for task,name in (("modular","Modular addition"),("integer","Ordinary addition")):
+        table=[r for r in summary if r["task"]==task and r["terminal_test_loss"]]
+        arms={r["arm"]:r for r in table}
+        degree_four=[r for r in table if r["arm"] in ("F09","F10","F11","F12","F13","F14")]
+        if not degree_four or not {"E00","F06","S00"}.issubset(arms):
+            continue
+        lowest=min(degree_four,key=lambda r:float(r["terminal_test_loss"]))
+        highest=max(degree_four,key=lambda r:float(r["terminal_test_loss"]))
+        search=arms["S00"]
+        lines.append(f"- **{name}.** The six degree-four placements ranged from "
+                     f"{num(lowest['terminal_test_loss'])} nats ({lowest['arm']}) to "
+                     f"{num(highest['terminal_test_loss'])} nats ({highest['arm']}). "
+                     f"E00 averaged {num(arms['E00']['terminal_test_loss'])}, F06 averaged "
+                     f"{num(arms['F06']['terminal_test_loss'])}, and S00 averaged "
+                     f"{num(search['terminal_test_loss'])} nats. Validation selected initialization in "
+                     f"{search['best_at_initialization']} of {search['n']} S00 runs.")
+    if per_run:
+        count=sum(float(r["terminal_test_accuracy"])>=.5 for r in per_run)
+        maximum=max(float(r["terminal_test_accuracy"]) for r in per_run)
+        lines.extend(["",f"{count} of {len(per_run)} runs reached 50% terminal test accuracy. "
+                         f"The highest terminal accuracy was {100*maximum:.1f}%."])
+    return "\n".join(lines)
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,required=True)
@@ -193,13 +231,15 @@ def main():
     per_run=table(out/"per_run.csv")
     assert len(contrasts)==58 and len(per_run)==audit["trained"]
     result_text, supports=contrasts_text(contrasts)
+    description=descriptive_results(summary,per_run)
     proposed=("A separately frozen experiment on fresh splits and seeds could confirm the specific observed "
-              "Euclidean-baseline advantages." if supports else "The results motivate a focused mechanistic "
-              "comparison of optimization, class-wise phase error and the decoder under the existing architecture.")
+              "Euclidean-baseline advantages." if supports else "The next scientific priority is to understand "
+              "scalar-model fit, class-wise phase error and decoder capacity before a fresh confirmation or "
+              "higher-dimensional sweep.")
     evidence=(
         f"{audit['trained']} of {audit['planned']} runs were trained, evaluated and audited, with "
         f"{audit['failed']} recorded failures. All completed runs had {manifest['config']['stopping']['steps']:,} updates. "
-        f"The checkpoint index contains {audit['checkpoint_count']} model/optimizer packets and "
+        f"The checkpoint index contains {audit['checkpoint_count']:,} model/optimizer packets and "
         f"the paired table contains {audit['complete_pairs']} measured seed differences."
     )
     notes=f"""# Phase I Attempt 3 results
@@ -226,6 +266,8 @@ post-warm-up update. See the [implementation record](notes/attempt3/IMPLEMENTATI
 {case_lines(contrasts)}
 
 {result_text}
+
+{description}
 
 The fixed-degree grid is targeted, and repeated comparisons use a simultaneous
 95% Bonferroni-adjusted paired Student interval family of size 58. The
@@ -305,6 +347,8 @@ Its validation and test predictions used the saved modal triple.
 {case_lines(contrasts)}
 
 {result_text}
+
+{description}
 
 {stochastic_contrasts(contrasts)}
 

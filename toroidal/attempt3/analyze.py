@@ -12,6 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.backends.backend_pdf import PdfPages
+from matplotlib.lines import Line2D
 import numpy as np
 from scipy import stats
 
@@ -276,7 +277,13 @@ def figures(out, config, summaries, per_run, gains, curves):
                     axis.errorbar(x,y,yerr=[[max(0,y-r[lo])],[max(0,r[hi]-y)]],fmt="o",ms=3,capsize=2,color=color)
             axis.set(title=f"{title} vs {control}",ylabel="Paired terminal gain (nats)")
             ticks(axis,order)
-    finish(fig,out/"paired_gains.pdf")
+    fig.legend(handles=[Line2D([],[],color=BLUE,label="Pointwise 95%"),
+                        Line2D([],[],color="#a5adb9",label="Simultaneous 95%"),
+                        Line2D([],[],color=PALETTE["S00"],ls="--",label="0.05-nat threshold")],
+               loc="lower center",ncol=3,frameon=False,fontsize=8)
+    fig.tight_layout(rect=(0,.042,1,1))
+    fig.savefig(out/"paired_gains.pdf")
+    plt.close(fig)
 
     fig,axes=plt.subplots(2,2,figsize=(10,7))
     for i,(task,title) in enumerate(TASKS.items()):
