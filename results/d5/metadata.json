@@ -1,0 +1,57 @@
+{
+  "main": {
+    "config": {
+      "base_width": 128,
+      "batch_size": 256,
+      "budget_flops": 200000000000,
+      "d": 5,
+      "depth": 3,
+      "k_values": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "learning_rate": 0.003,
+      "log_every": 200,
+      "save_checkpoints": true,
+      "seeds": [
+        52,
+        79,
+        126,
+        253,
+        421,
+        608,
+        715,
+        992
+      ],
+      "split_seed": 61297,
+      "tasks": [
+        "modular",
+        "integer"
+      ],
+      "weight_decay": 0.01
+    },
+    "hardware": {
+      "accelerator": null,
+      "cpu": "AMD EPYC 7763 64-Core Processor",
+      "cuda": null,
+      "device": "cpu",
+      "platform": "Linux-6.8.0-151-generic-x86_64-with-glibc2.39",
+      "python": "3.12.3",
+      "torch": "2.7.1+cpu",
+      "torch_threads": 1
+    },
+    "source_hash": "ab1a8b044d0481da8b4e4cebc0dc98c864251eacb07ca9213df7a690afd8994b",
+    "split_hash": "1e1dbd7d1d97c7e8981bab980449115121f026335d2a41d96298dacebc3609b2"
+  },
+  "extension": null,
+  "threshold_nats": 0.05,
+  "analysis_versions": {
+    "numpy": "1.26.4",
+    "scipy": "1.11.4",
+    "matplotlib": "3.6.3"
+  }
+}

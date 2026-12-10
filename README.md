@@ -74,3 +74,22 @@ PYTHONDONTWRITEBYTECODE=1 CUDA_CACHE_PATH=/tmp/toroidal-ablation-study/cuda-cach
   --config configs/cuda-smoke.json --output /tmp/toroidal-ablation-study/cuda-smoke \
   --device cuda --workers 1
 ```
+
+## Reproduce the five-dimensional follow-up
+
+The follow-up uses all six values of k at d = 5 with the original split,
+seeds, optimizer, and estimated compute cap. See [REPORT-d5.md](REPORT-d5.md)
+and [results/d5](results/d5) for the results.
+
+```bash
+study=/tmp/toroidal-ablation-study
+python_bin=/tmp/toroidal-ablation-venv/bin/python
+export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+
+"$python_bin" -m toroidal.run train --config configs/d5.json \
+  --output "$study/d5" --device cpu --workers 12
+"$python_bin" -m toroidal.run evaluate --config configs/d5.json \
+  --output "$study/d5" --device cpu
+MPLCONFIGDIR="$study/matplotlib" "$python_bin" -m toroidal.analyze \
+  --main "$study/d5" --output "$study/analysis-d5"
+```
