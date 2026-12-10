@@ -1,0 +1,125 @@
+% Report figures. Endpoints come from the study's checked-in summaries.
+\pgfplotstableread[col sep=comma]{\PhaseNotesPath/../results/summary.csv}\PhaseThirtyTwo
+\pgfplotstableread[col sep=comma]{\PhaseNotesPath/../results/d5/summary.csv}\PhaseFive
+\pgfplotstableread[col sep=comma]{\PhaseNotesPath/phase_one_learning_curves.csv}\PhaseCurves
+
+\definecolor{phaseblue}{HTML}{235890}
+\definecolor{phasegray}{HTML}{858D99}
+\definecolor{phaseteal}{HTML}{177C68}
+\definecolor{phaseamber}{HTML}{9A521F}
+\pgfplotsset{
+  compat=1.18,
+  phase axes/.style={
+    width=0.39\linewidth,height=0.225\linewidth,scale only axis,
+    axis lines=left,axis line style={black!65},tick style={black!65},
+    tick align=outside,grid=major,grid style={black!12},
+    label style={font=\small},tick label style={font=\footnotesize},
+    title style={font=\small\bfseries},
+    unbounded coords=discard,filter discard warning=false,
+    scaled ticks=false,
+  },
+  phase fraction/.style={
+    xmin=-0.035,xmax=1.035,xtick={0,0.25,0.5,0.75,1},
+    xlabel={Toroidal fraction $k/d$},
+  },
+  phase rows/.style={restrict expr to domain={\coordindex}{#1}},
+  phase primary/.style={restrict expr to domain={
+    (\thisrow{k}==0)||(\thisrow{k}==4)||(\thisrow{k}==8)||
+    (\thisrow{k}==16)||(\thisrow{k}==24)||(\thisrow{k}==32)}{#1}},
+  phase planned/.style={phaseblue,only marks,mark=*,mark size=1.9pt,line width=0.8pt},
+  phase exploratory/.style={phasegray,only marks,mark=*,mark size=1.15pt,line width=0.55pt},
+  phase error/.style={error bars/.cd,y dir=both,y explicit},
+  phase threshold/.style={phaseamber,dashed,line width=0.75pt},
+  phase curve selection/.style n args={3}{restrict expr to domain={
+    (\thisrow{dimension}==#1)&&(\thisrow{task_id}==#2)&&(\thisrow{k}==#3)}{1:1}},
+  phase curve/.style={no marks,line width=0.85pt},
+}
+
+\newcommand{\PhaseEndpoints}[4]{% table, dimension, rows, metric expression
+  \ifnum#2=32\relax
+    \addplot[phase exploratory,phase rows={#3},phase primary=0:0]
+      table[x expr=\thisrow{k}/#2,y expr={#4}]{#1};
+    \addplot[phase planned,phase rows={#3},phase primary=1:1]
+      table[x expr=\thisrow{k}/#2,y expr={#4}]{#1};
+  \else
+    \addplot[phase planned,phase rows={#3}] table[x expr=\thisrow{k}/#2,y expr={#4}]{#1};
+  \fi
+}
+
+\newcommand{\PhaseEndpointFigure}[4]{% table, dimension, modular rows, ordinary rows
+  \begin{tikzpicture}
+  \begin{groupplot}[phase axes,phase fraction,
+    group style={group size=2 by 2,horizontal sep=17mm,vertical sep=13mm}]
+    \nextgroupplot[title={Modular addition},ylabel={Test loss (nats)},ymin=0,xlabel={}]
+      \PhaseEndpoints{#1}{#2}{#3}{\thisrow{test_loss}}
+    \nextgroupplot[title={Ordinary addition},ymin=0,xlabel={}]
+      \PhaseEndpoints{#1}{#2}{#4}{\thisrow{test_loss}}
+    \nextgroupplot[ylabel={Test accuracy (\%)},ymin=0,ymax=100,ytick={0,25,50,75,100}]
+      \PhaseEndpoints{#1}{#2}{#3}{100*\thisrow{test_accuracy}}
+    \nextgroupplot[ymin=0,ymax=100,ytick={0,25,50,75,100}]
+      \PhaseEndpoints{#1}{#2}{#4}{100*\thisrow{test_accuracy}}
+  \end{groupplot}
+  \end{tikzpicture}%
+}
+
+\newcommand{\PhaseGainPlot}[5]{% table, dimension, rows, appearance, filter
+  \addplot[#4,phase rows={#3},#5,phase error]
+    table[x expr=\thisrow{k}/#2,y=paired_gain,
+      y error plus expr=\thisrow{paired_ci_high}-\thisrow{paired_gain},
+      y error minus expr=\thisrow{paired_gain}-\thisrow{paired_ci_low}]{#1};
+}
+
+\newcommand{\PhaseGains}[3]{% table, dimension, rows
+  \addplot[phase threshold,forget plot] coordinates {(-0.035,0.05) (1.035,0.05)};
+  \ifnum#2=32\relax
+    \PhaseGainPlot{#1}{#2}{#3}{phase exploratory}{phase primary=0:0}
+    \PhaseGainPlot{#1}{#2}{#3}{phase planned}{phase primary=1:1}
+  \else
+    \PhaseGainPlot{#1}{#2}{#3}{phase planned}{}
+  \fi
+}
+
+\newcommand{\PhaseGainFigure}{%
+  \begin{tikzpicture}
+  \begin{groupplot}[phase axes,phase fraction,
+    group style={group size=2 by 2,horizontal sep=17mm,vertical sep=15mm}]
+    \nextgroupplot[title={Modular, $d=32$},ylabel={Paired loss gain (nats)},xlabel={}]
+      \PhaseGains{\PhaseThirtyTwo}{32}{0:32}
+    \nextgroupplot[title={Ordinary, $d=32$},xlabel={}]
+      \PhaseGains{\PhaseThirtyTwo}{32}{33:65}
+    \nextgroupplot[title={Modular, $d=5$},ylabel={Paired loss gain (nats)}]
+      \PhaseGains{\PhaseFive}{5}{0:5}
+    \nextgroupplot[title={Ordinary, $d=5$}]
+      \PhaseGains{\PhaseFive}{5}{6:11}
+  \end{groupplot}
+  \end{tikzpicture}%
+}
+
+\newcommand{\PhaseCurve}[5]{% dimension, task ID, k, metric, appearance
+  \addplot[phase curve,phase curve selection={#1}{#2}{#3},#5]
+    table[x=gflops,y=#4]{\PhaseCurves};
+}
+
+\newcommand{\PhaseCurvePair}[3]{% dimension, task ID, periodic comparison
+  \PhaseCurve{#1}{#2}{0}{train}{phasegray,dashed}
+  \PhaseCurve{#1}{#2}{#3}{train}{phaseteal,dashed}
+  \PhaseCurve{#1}{#2}{0}{validation}{phasegray}
+  \PhaseCurve{#1}{#2}{#3}{validation}{phaseteal}
+}
+
+\newcommand{\PhaseCurveFigure}{%
+  \begin{tikzpicture}
+  \begin{groupplot}[phase axes,xmin=0,xmax=200,ymin=0,xtick={0,50,100,150,200},
+    xlabel={Estimated training compute (GFLOPs)},
+    group style={group size=2 by 2,horizontal sep=17mm,vertical sep=15mm}]
+    \nextgroupplot[title={Modular, $d=32$},ylabel={Cross-entropy (nats)},xlabel={}]
+      \PhaseCurvePair{32}{0}{8}
+    \nextgroupplot[title={Ordinary, $d=32$},xlabel={}]
+      \PhaseCurvePair{32}{1}{8}
+    \nextgroupplot[title={Modular, $d=5$},ylabel={Cross-entropy (nats)}]
+      \PhaseCurvePair{5}{0}{1}
+    \nextgroupplot[title={Ordinary, $d=5$}]
+      \PhaseCurvePair{5}{1}{1}
+  \end{groupplot}
+  \end{tikzpicture}%
+}

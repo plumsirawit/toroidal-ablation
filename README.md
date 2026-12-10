@@ -93,3 +93,24 @@ export PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 MPLCONFIGDIR="$study/matplotlib" "$python_bin" -m toroidal.analyze \
   --main "$study/d5" --output "$study/analysis-d5"
 ```
+
+## Compile the Phase I LaTeX report
+
+The [combined report source](notes/toroidal_ablation_phase_one.tex) uses both
+checked-in results tables and archived mean learning curves. A TeX Live
+installation with pdfLaTeX, Latin Modern and PGFPlots 1.18 can build the report
+from the repository root. The commands use the system TeX Live binary on the
+study host.
+
+```bash
+report_dir=/tmp/toroidal-ablation-phase-one-report
+mkdir -p "$report_dir"
+/usr/bin/pdflatex -interaction=nonstopmode -halt-on-error -output-directory="$report_dir" \
+  notes/toroidal_ablation_phase_one.tex
+/usr/bin/pdflatex -interaction=nonstopmode -halt-on-error -output-directory="$report_dir" \
+  notes/toroidal_ablation_phase_one.tex
+```
+
+To regenerate the learning-curve table from the original JSONL logs, run
+`python3 notes/export_phase_one_curves.py /tmp/toroidal-ablation-study`.
+The archived table is sufficient for building the figures.

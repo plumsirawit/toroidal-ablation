@@ -1,0 +1,439 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage{pgfplots,pgfplotstable}
+\usepgfplotslibrary{groupplots}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Toroidal Latent Representation Ablation -- Phase I Results},
+  pdfauthor={Toroidal ablation project},
+  pdfsubject={Controlled modular and ordinary addition experiments},
+}
+
+\IfFileExists{phase_one_learning_curves.csv}
+  {\newcommand{\PhaseNotesPath}{.}}
+  {\newcommand{\PhaseNotesPath}{notes}}
+\input{\PhaseNotesPath/toroidal_ablation_phase_one_figures.tex}
+\newcommand{\Torus}{\mathbb{T}}
+\newcommand{\Real}{\mathbb{R}}
+\newcommand{\Integer}{\mathbb{Z}}
+\newcommand{\Risk}{\mathcal{R}}
+
+\title{\sffamily\bfseries Toroidal Latent Representation Ablation\\[4pt]
+  \large Phase I results on modular and ordinary addition}
+\author{Toroidal ablation project}
+\date{10 December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We tested whether replacing Euclidean latent coordinates with periodic
+coordinates improves held-out cross-entropy at fixed intrinsic dimension
+and estimated training compute. Across two addition tasks, eight paired
+seeds, and complete grids at dimensions $d=32$ and $d=5$, we evaluated
+624 trained models. At $d=32$, using eight periodic coordinates improved
+ordinary-addition test cross-entropy by $5.730$ nats per example (simultaneous
+95\% confidence interval $[1.131,10.328]$). The Euclidean baseline had the
+lowest mean modular-addition loss across the full $d=32$ grid. At $d=5$,
+one periodic coordinate had the best modular-addition mean, with a paired
+gain of $2.916$ nats and a wide interval $[-2.769,8.602]$. The Euclidean
+baseline led on ordinary addition at $d=5$. The results establish a
+benefit in one tested setting and show different mean rankings across
+the two tasks and dimensions.
+\end{abstract}
+
+\section{Research question}
+
+The proposal~\cite{proposal} asks whether periodic coordinates can be a useful
+inductive bias. For $d$ latent coordinates of which $k$ are periodic, the state
+space is
+\[
+  \mathcal{Z}_{d,k}=\Real^{d-k}\times\Torus^k,
+  \qquad \Torus=\Real/\Integer.
+\]
+The baseline is $k=0$. Fix a task, a model family, and a training protocol that
+uses a budget $B$. Let $\Risk_{d,B}(k)$ denote the expected held-out
+cross-entropy over training randomness under that protocol. The hypothesis
+predicts that there is some $k>0$ for which
+$\Risk_{d,B}(0)-\Risk_{d,B}(k)>0$. The experiment uses a prespecified practical
+threshold of $0.05$ nats per example to judge whether an improvement is
+meaningful. The fully periodic endpoint $k=d$ is part of the sweep.
+
+\section{Experimental design}
+
+\subsection{Tasks and data}
+
+Inputs are ordered operand pairs $(a,b)$ with $a,b\in\{0,\ldots,96\}$.
+Modular addition predicts $(a+b)\bmod 97$ as one of 97 classes. Ordinary
+addition predicts $a+b$ as one of 193 classes. Both tasks minimize categorical
+cross-entropy and share the same split. The split generator groups the two
+orders of each operand pair, reserves one randomly chosen group for each
+ordinary sum in training, then shuffles the remaining groups with seed
+\texttt{61297}. Every class in each task is represented in training. The
+resulting split contains 6,112 training, 1,649 validation, and 1,648 test pairs.
+Reported metrics give equal weight to each ordered pair in the relevant split.
+
+The two dimensions use the same eight training seeds
+$52,79,126,253,421,608,715,992$. The same seed pairs initialization and batch
+ordering across settings. The sampler shuffles the training set at each pass
+and takes full batches of 256, dropping the final incomplete batch. The random
+streams for initialization and sampling are separate.
+
+\subsection{Model architecture}
+
+Two learned position-specific embedding tables $E_a,E_b\in\Real^{97\times d}$
+produce the lifted latent state $z_0=E_a[a]+E_b[b]$. Write
+$z=(x,u)$ with $x\in\Real^{d-k}$ and $u\in\Real^k$. Each residual branch and the
+classifier read the feature map
+\[
+  \Phi_k(z)=\bigl(x,\phi(u_1),\ldots,\phi(u_k)\bigr),
+  \qquad \phi(u)=\frac{1}{2\pi}\bigl(\cos(2\pi u),\sin(2\pi u)\bigr).
+\]
+Thus $d$ is the intrinsic dimension even though the layer input has $d+k$
+features. With hidden width $w$, each of the $L=3$ residual blocks is
+\[
+  z_{\ell+1}=z_\ell+W_{\ell,2}\,
+    \operatorname{ReLU}\!\bigl(W_{\ell,1}\Phi_k(z_\ell)+b_{\ell,1}\bigr)+b_{\ell,2},
+  \qquad W_{\ell,1}\in\Real^{w\times(d+k)},\quad
+         W_{\ell,2}\in\Real^{d\times w}.
+\]
+A linear classifier on $\Phi_k(z_L)$ produces $C$ class logits. An integer
+shift of a periodic input leaves $\Phi_k$ invariant and shifts each lifted
+residual block output by the same integer amount. The logits are therefore
+well-defined on $\mathcal{Z}_{d,k}$. At $k=0$, the feature map is the identity.
+The unit tests check prediction and gradient invariance, residual block
+compatibility, both endpoint geometries, finite gradients, and reproducibility.
+
+Each initial embedding entry has standard deviation $1/(2\pi\sqrt{2})$, so
+the expected squared contribution of an initial Euclidean coordinate matches
+the squared norm of one sine--cosine pair. Initial weights in each residual
+block have standard deviations $\sqrt{2/d}$ and $0.25/\sqrt{Lw}$ in the first
+and second layers. The classifier uses standard deviation $1/\sqrt d$.
+All of these weights are centered Gaussian draws and the biases start at zero.
+
+The exact trainable parameter count is
+\[
+  P(d,k,w,C)=194d + L\bigl[w(2d+k+1)+d\bigr]+C(d+k+1).
+\]
+Within a task and dimension, $w$ is the nearest positive integer to the
+width that matches the $k=0$ count at $w=128$. Exact counts are reported in
+Tables~\ref{tab:d32} and~\ref{tab:d5} for the planned grids. Across the full
+grids, the largest deviations from the within-task baselines were 0.38\%
+and 0.26\% (rounded) for $d=32$ and $d=5$, respectively.
+
+\subsection{Training and evaluation}
+
+All study runs use AdamW with constant learning rate $0.003$, weight decay
+$0.01$, and a cap of $2\times10^{11}$ estimated training FLOPs. The optimizer
+step count is the cap divided by estimated FLOPs per step, rounded down.
+The estimator includes dense forward and backward work, biases, activations,
+residual additions, embeddings, the loss, and an AdamW charge. It charges
+12 nominal scalar operations per periodic coordinate and feature-map use,
+including forward and backward work. Each transcendental counts as one
+nominal operation. Measured training time captures the hardware cost of these
+operations, including trigonometric evaluation, and excludes periodic metric
+evaluation. Appendix~\ref{app:compute} gives the counting formula.
+
+Six validation-only CPU smoke runs preceded the first sweep. For each study
+sweep, all training completed before the terminal checkpoints were evaluated
+on the test set. Test cross-entropy in nats per example is the primary outcome.
+Accuracy and learning curves provide complementary diagnostics. The design
+and training configuration were recorded before each planned
+sweep~\cite{protocol}. Table~\ref{tab:sweeps} lists the runs included here.
+The fully enumerated grids contain 33 and 6 settings, respectively.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Study runs with held-out test evaluation. The count for every row
+    includes both tasks and all eight seeds.}
+  \label{tab:sweeps}
+  \begin{tabular}{@{}cllr@{}}
+    \toprule
+    $d$ & Sweep & Periodic coordinates $k$ & Runs \\
+    \midrule
+    32 & Planned & $0,4,8,16,24,32$ & 96 \\
+    32 & Exploratory & Remaining 27 integers in $[0,32]$ & 432 \\
+     5 & Planned follow-up & $0,1,2,3,4,5$ & 96 \\
+    \midrule
+      & Total & & 624 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Paired inference}
+
+For seed $s$, let $\widehat L_{k,s}$ be the terminal test cross-entropy.
+We report the mean paired gain $\overline{\Delta}_k$ with
+$\Delta_{k,s}=\widehat L_{0,s}-\widehat L_{k,s}$. Positive values favor the
+periodic model. For each dimension, the five nonzero planned settings
+per task form a family of ten contrasts. The simultaneous 95\% intervals
+use paired Student intervals with a two-sided Bonferroni adjustment,
+\[
+  \overline{\Delta}_k\ \pm  t_{7,\,1-0.05/(2\cdot 10)}\frac{s_{\Delta_k}}{\sqrt{8}},
+\]
+where $s_{\Delta_k}$ is the sample standard deviation across the eight
+paired seeds. A lower bound above $0.05$ supports a meaningful gain.
+An upper bound below $0.05$ excludes a gain of that size for the comparison
+under this interval procedure. We also computed one-sided paired $t$ and
+exact sign sensitivity tests against the practical threshold, with Holm
+adjustments applied separately. The intervals determine the primary
+interpretation. The $d=32$ extension uses pointwise 95\% seed intervals.
+Its rankings and cross-dimension comparisons are descriptive.
+
+\section{Results}
+
+\subsection{Dimension 32}
+
+On ordinary addition, the planned $k=8$ model reduced mean test loss from
+$9.807$ to $4.077$ nats and raised mean accuracy from 19.7\% to 61.7\%.
+The gain of $5.730$ nats had a simultaneous 95\% interval of
+$[1.131,10.328]$. All eight paired gains exceeded $0.05$ nats. The adjusted
+one-sided $p$-values were $0.0080$ for the paired $t$ test and $0.0391$ for
+the exact sign test. The $k=4$ model had the lowest mean loss among planned
+settings and its interval crossed the practical threshold.
+
+On modular addition, the Euclidean model led all planned settings on mean
+loss and accuracy. The paired intervals for $k=16,24,32$ lay entirely below
+zero. At $k=4,8$, the intervals included both a meaningful gain and a loss.
+Figure~\ref{fig:end32} shows the full grid. The Euclidean model kept the
+lowest mean test loss and highest mean accuracy, with $2.181$ nats and
+68.5\% accuracy. The best nonzero setting by mean loss was $k=2$, with
+$3.159$ nats and 57.4\% accuracy. Its paired gain was $-0.978$ nats with a
+pointwise interval of $[-4.495,2.539]$.
+
+For ordinary addition, every nonzero setting across the complete grid had
+lower mean loss than the baseline. The lowest observed mean was $1.244$
+nats at $k=31$, with 69.9\% accuracy. Its paired gain was $8.563$ nats,
+with a pointwise interval of $[5.545,11.580]$. This is an exploratory
+ranking across the tested settings. The planned evidence comes from $k=8$.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Planned results at $d=32$. Loss and accuracy are seed means.
+    Gain is paired against $k=0$ within task. Loss and gain are in nats
+    per example. Intervals are simultaneous 95\% intervals.}
+  \label{tab:d32}
+  \begin{tabular}{@{}rrrrrrl@{}}
+    \toprule
+    $k$ & Width & Parameters & Loss & Accuracy & Gain & 95\% CI \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Modular addition}} \\
+     0 & 128 & 34,465 &  2.181 & 68.5\% & --- & --- \\
+     4 & 119 & 34,526 &  6.972 & 43.1\% & $-4.791$ & $[-17.348,\ 7.765]$ \\
+     8 & 110 & 34,371 & 13.213 & 20.5\% & $-11.032$ & $[-26.939,\ 4.875]$ \\
+    16 &  96 & 34,385 & 23.551 & 11.1\% & $-21.370$ & $[-37.066,-5.675]$ \\
+    24 &  85 & 34,528 & 31.813 &  0.9\% & $-29.632$ & $[-44.836,-14.429]$ \\
+    32 &  75 & 34,434 &  7.402 &  0.8\% & $-5.222$ & $[-9.326,-1.117]$ \\
+    \addlinespace
+    \multicolumn{7}{@{}l}{\textit{Ordinary addition}} \\
+     0 & 128 & 37,633 & 9.807 & 19.7\% & --- & --- \\
+     4 & 117 & 37,664 & 2.555 & 68.1\% & $7.252$ & $[-0.066,\ 14.570]$ \\
+     8 & 107 & 37,650 & 4.077 & 61.7\% & $5.730$ & $[1.131,\ 10.328]$ \\
+    16 &  90 & 37,631 & 6.499 & 34.0\% & $3.308$ & $[-3.346,\ 9.962]$ \\
+    24 &  76 & 37,597 & 3.491 & 26.6\% & $6.316$ & $[-0.326,\ 12.957]$ \\
+    32 &  65 & 37,764 & 4.078 & 26.0\% & $5.728$ & $[-0.257,\ 11.713]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \PhaseEndpointFigure{\PhaseThirtyTwo}{32}{0:32}{33:65}
+  \caption{Mean test cross-entropy and accuracy across the complete $d=32$
+    grid. Larger blue points mark the planned grid and smaller gray points
+    mark the exploratory extension. Figure~\ref{fig:gains} shows uncertainty
+    for the primary paired contrasts.}
+  \label{fig:end32}
+\end{figure}
+
+\subsection{Dimension 5}
+
+On modular addition, $k=1$ gave the lowest mean test loss, $0.728$ nats
+versus $3.644$ for $k=0$, and the highest mean accuracy, 76.3\% versus 49.4\%.
+The mean paired gain was $2.916$ nats with a simultaneous 95\% interval of
+$[-2.769,8.602]$. Four paired seeds improved by more than 5 nats, while
+the other four worsened by at most 1.4 nats. The different responses by seed
+leave the mean improvement inconclusive. At $k=2$ the mean was also favorable,
+with a wider interval. At $k=4$ and $k=5$, mean test accuracy was near the
+1-in-97 chance rate.
+
+On ordinary addition, the $k=0$ baseline led with $0.380$ nats and 87.3\%
+accuracy. All five nonzero settings had higher mean loss and lower mean
+accuracy. Each paired interval spanned zero. The upper bound for the fully
+periodic $k=5$ model was $0.0491$ nats, just below the practical threshold.
+Across the $d=5$ follow-up, no contrast met the criterion for a meaningful
+improvement. Figure~\ref{fig:end5} shows the endpoint metrics and
+Figure~\ref{fig:gains} compares the paired effects at the two dimensions.
+
+\begin{table}[tbp]
+  \centering\small
+  \caption{Results at $d=5$. Loss and accuracy are seed means and loss gains
+    are relative to the within-task Euclidean baseline. Loss and gain are
+    in nats per example. Intervals are simultaneous 95\% intervals.}
+  \label{tab:d5}
+  \begin{tabular}{@{}rrrrrrl@{}}
+    \toprule
+    $k$ & Width & Parameters & Loss & Accuracy & Gain & 95\% CI \\
+    \midrule
+    \multicolumn{7}{@{}l}{\textit{Modular addition}} \\
+    0 & 128 & 5,791 & 3.644 & 49.4\% & --- & --- \\
+    1 & 115 & 5,804 & 0.728 & 76.3\% & $2.916$ & $[-2.769,8.602]$ \\
+    2 & 103 & 5,778 & 2.408 & 51.9\% & $1.236$ & $[-6.764,9.237]$ \\
+    3 &  94 & 5,806 & 5.029 & 12.2\% & $-1.385$ & $[-7.459,4.689]$ \\
+    4 &  85 & 5,780 & 6.402 &  0.9\% & $-2.757$ & $[-8.154,2.640]$ \\
+    5 &  78 & 5,796 & 5.906 &  1.0\% & $-2.261$ & $[-7.548,3.025]$ \\
+    \addlinespace
+    \multicolumn{7}{@{}l}{\textit{Ordinary addition}} \\
+    0 & 128 & 6,367 & 0.380 & 87.3\% & --- & --- \\
+    1 & 112 & 6,368 & 0.493 & 84.8\% & $-0.113$ & $[-0.618,0.392]$ \\
+    2 &  98 & 6,351 & 1.541 & 53.0\% & $-1.161$ & $[-3.030,0.708]$ \\
+    3 &  87 & 6,376 & 1.323 & 57.7\% & $-0.943$ & $[-2.714,0.827]$ \\
+    4 &  77 & 6,380 & 0.581 & 83.7\% & $-0.201$ & $[-0.773,0.370]$ \\
+    5 &  68 & 6,372 & 0.982 & 71.6\% & $-0.602$ & $[-1.254,0.049]$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[tbp]
+  \centering
+  \PhaseEndpointFigure{\PhaseFive}{5}{0:5}{6:11}
+  \caption{Mean test cross-entropy and accuracy across the complete $d=5$
+    grid. The six plotted points per task were all in the planned follow-up.}
+  \label{fig:end5}
+\end{figure}
+
+\begin{figure}[tbp]
+  \centering
+  \PhaseGainFigure
+  \caption{Seed-paired test loss gain relative to the Euclidean baseline.
+    Larger blue markers and bars are planned contrasts with simultaneous
+    95\% intervals within each dimension. Smaller gray markers and bars are
+    exploratory contrasts with pointwise 95\% intervals. The dashed line marks
+    the practical threshold of $0.05$ nats. Vertical scales vary by panel.}
+  \label{fig:gains}
+\end{figure}
+
+\section{Learning behavior and limitations}
+
+Figure~\ref{fig:curves} illustrates how the terminal results relate to the
+learning curves. At $d=32$, the modular $k=8$, $16$, and $32$ configurations
+reached 100\% mean training accuracy. Their test accuracies ranged from
+0.8\% to 20.5\%. A high periodic fraction can therefore fit the observed
+pairs and still generalize poorly in this setup. For ordinary addition at
+$d=32$, the Euclidean baseline also reached 100\% mean training accuracy.
+Its mean best logged validation loss was $2.895$ nats, rising to $9.662$ at
+the terminal checkpoint. The corresponding values at $k=8$ were $1.435$
+and $4.042$ nats. These diagnostics show that the training schedule and
+the evaluation checkpoint matter for the interpretation of the gain.
+
+The architecture has a simple solution for modular addition using one
+periodic coordinate. Set the two operand embeddings to contribute $a/97$
+and $b/97$ in that coordinate, set the residual branches to zero, and let
+the class-$c$ logit be proportional to
+$\cos(2\pi(u-c/97))$. The sine--cosine features and a linear decoder implement
+that score, with the correct class achieving the unique maximum. A hand-set
+model classified all 9,409 operand pairs correctly. This establishes
+representational sufficiency. Training has to learn the arrangement of
+the phases from categorical supervision, and the observed results leave
+the mechanism behind the generalization differences open.
+
+\begin{figure}[tbp]
+  \centering
+  \PhaseCurveFigure
+  \caption{Mean training and validation cross-entropy at matched estimated
+    compute for selected planned contrasts. Gray denotes $k=0$ and teal
+    denotes $k=8$ at $d=32$ or $k=1$ at $d=5$. Dashed lines show training,
+    and solid lines show validation. The $d=32$ series uses each 200-step log
+    point. The $d=5$ series uses every 1,000 steps for display. Both include
+    initialization and the terminal point. Vertical scales vary by panel.}
+  \label{fig:curves}
+\end{figure}
+
+The inference is conditional on one fixed split and eight paired seeds.
+Some paired differences vary strongly by seed, so the Student intervals
+are approximate at this sample size. The exact sign test checks a median
+contrast under weaker distributional assumptions. The geometry ablation
+changes periodicity, feature boundedness, decoder input width, and hidden
+width together. As a result, the measured effect belongs to this model
+family and optimization protocol as a whole.
+
+The fixed compute comparison across dimensions is descriptive. The
+$d=5$ models have fewer parameters and can afford 23,701--27,533 optimizer
+steps, versus 4,050--4,582 on the planned $d=32$ grid. The compute proxy
+approximates the cost of trigonometric operations, and these step counts
+produce different training exposure. These differences limit the extent to
+which the changes across dimensions can be attributed to intrinsic dimension
+alone.
+
+\clearpage
+\section{Phase I conclusion}
+
+Phase I established a meaningful finite-budget benefit from including periodic
+coordinates for ordinary addition at $d=32$, $k=8$. The modular results at
+$d=32$ were broadly unfavorable, with the strongest evidence of harm at
+$k=16,24,32$. The $d=5$ follow-up shifted both mean rankings. Modular addition
+favored a single periodic coordinate on average, with substantial seed
+uncertainty, and ordinary addition favored the Euclidean baseline. In
+particular, the cyclic structure of the target was insufficient to predict
+which geometry trained best.
+
+The phase supports a task- and protocol-dependent inductive bias. It leaves
+open whether a similar advantage holds for larger problems and where it might
+appear within an encoder--decoder or Transformer. A second phase on those
+model families would test transfer to a distinct architecture and task
+setting.
+
+\appendix
+\section{Compute and reproducibility details}
+\label{app:compute}
+
+For batch size $b$, block count $L$, class count $C$, and the parameter
+count $P$ above, the estimated FLOPs per optimizer step are
+\begin{align*}
+  F_{\mathrm{step}}={}&b\bigl[
+    L\bigl(6w(2d+k)+w+d+2w+2d\bigr)
+    +6C(d+k)+C \\
+    &\hspace{3.5em}{}+12(L+1)k+8C+3d\bigr]+15P .
+\end{align*}
+The linear-layer term counts multiply--add as two operations. This
+estimate excludes evaluation, data handling, and memory traffic.
+Across $d=32$ the realized estimate ranged from 199.952 to 199.999 billion
+FLOPs (rounded). At $d=5$, the range was 199.992 to 200.000 billion FLOPs
+(rounded). Median training duration by configuration was 16.1--28.8
+seconds at $d=32$ and 80.9--116.2 seconds at $d=5$. These timings describe
+a shared CPU host with up to 12 workers.
+
+Both dimensions used AMD EPYC 7763 CPUs, Python 3.12.3, PyTorch 2.7.1+cpu,
+and one PyTorch thread per worker. A separate four-run CUDA smoke check
+verified the GPU training path. The repeat of ordinary addition at
+$d=32$, $k=8$, seed 52 reproduced the CPU checkpoint tensors and logged
+scientific metrics exactly. The analysis audit verified training source,
+split hashes, parameter counts, finite metrics and gradient summaries, and
+paired intervals.
+
+The repository contains the run configurations, reproduction commands, and
+per-run and configuration-level CSVs under \path{results/} and
+\path{results/d5/}. The plots in this report read these CSVs and the archived
+mean trajectories in \path{notes/phase_one_learning_curves.csv}. The
+trajectory exporter reads the raw JSONL logs under
+\path{/tmp/toroidal-ablation-study}. Figures in this report can be rebuilt
+from the archived text inputs alone. The original
+\path{REPORT.md} and \path{REPORT-d5.md} contain the separate study reports.
+
+\begin{thebibliography}{9}
+\bibitem{proposal}
+S. Pongnakintr, \emph{The Mixed Toroidal Latent Representation Hypothesis:
+A proposal for a controlled ablation study}. Research note, 10 December 2026.
+\path{notes/mixed_toroidal_latent_representation.tex}.
+
+\bibitem{protocol}
+Toroidal ablation project, \emph{Frozen analysis and training protocol}.
+\path{PROTOCOL.md}. Repository configurations in \path{configs/main.json},
+\path{configs/extension.json}, and \path{configs/d5.json}.
+\end{thebibliography}
+
+\end{document}
