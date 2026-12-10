@@ -1,2 +1,76 @@
-# toroidal-ablation
-A mixed-toroidal latent space representation experiment
+# Toroidal latent representation ablation
+
+This study tests whether allocating some of a fixed 32-dimensional latent
+state to periodic coordinates improves held-out cross-entropy on modular and
+ordinary addition. The [research note](notes/mixed_toroidal_latent_representation.pdf)
+states the hypothesis. [EXPERIMENT.md](EXPERIMENT.md) specifies the study, and
+[PROTOCOL.md](PROTOCOL.md) records the frozen training and analysis decisions.
+
+## Reproduce the study
+
+Run from the repository root on Linux with Python 3.12. The measured host
+provided NumPy, SciPy, and Matplotlib as system packages at the versions in
+`requirements.txt`. The steps below use those packages and install CPU
+PyTorch 2.7.1 into a temporary environment. For an accelerator, install the
+matching CUDA build and use one training worker per device.
+
+```bash
+python3 -m venv --system-site-packages /tmp/toroidal-ablation-venv
+source /tmp/toroidal-ablation-venv/bin/activate
+python -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
+
+The measured runs used the following commands and the checked-in JSON configs.
+The smoke configuration writes training and validation metrics only. Each
+sweep trains all of its models before reading final test metrics.
+
+```bash
+study=/tmp/toroidal-ablation-study
+export TOROIDAL_PYTHON=/tmp/toroidal-ablation-venv/bin/python
+mkdir -p "$study"
+
+"$TOROIDAL_PYTHON" -m toroidal.run train --config configs/smoke.json \
+  --output "$study/smoke" --device cpu --workers 6
+
+OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 bash scripts/run_study.sh "$study" 12 cpu
+
+export MPLCONFIGDIR="$study/matplotlib"
+"$TOROIDAL_PYTHON" -m toroidal.analyze --main "$study/main" \
+  --extension "$study/extension" --output "$study/analysis"
+```
+
+For the primary sweep alone, run the `train` and `evaluate` commands from
+[run_study.sh](scripts/run_study.sh) with `configs/main.json`, then omit
+`--extension` when analyzing. The runner skips completed run artifacts if the
+source, config, split, and runtime match the manifest. It rewrites partially
+finished runs from their original seeds. Results are deterministic on the
+tested CPU runtime, apart from timings. Accelerator kernels and different
+software versions can yield different floating-point results.
+
+Each sweep directory contains the manifest, exact pair indices for each split,
+per-run JSON metadata, raw JSONL logs at 200-step intervals and endpoints,
+final checkpoints, and evaluated results. The analysis directory contains CSV
+tables and six numbered figures in both PDF and PNG. Raw artifacts and
+checkpoints are kept under `/tmp`. The `results/` directory contains compact
+text tables for reference. See [REPORT.md](REPORT.md) for the findings.
+
+## Optional CUDA backend check
+
+On the measured host, the NVIDIA device files were exposed when the command
+ran outside the workspace sandbox. Install the CUDA 12.8 build in a separate
+temporary environment, then run the following command with GPU access. The
+configuration exercises both endpoint geometries and both addition tasks
+using training and validation data.
+
+```bash
+python3 -m venv --system-site-packages /tmp/toroidal-ablation-cuda-venv
+/tmp/toroidal-ablation-cuda-venv/bin/python -m pip install --no-cache-dir \
+  torch==2.7.1 --index-url https://download.pytorch.org/whl/cu128
+
+PYTHONDONTWRITEBYTECODE=1 CUDA_CACHE_PATH=/tmp/toroidal-ablation-study/cuda-cache \
+  /tmp/toroidal-ablation-cuda-venv/bin/python -m toroidal.run train \
+  --config configs/cuda-smoke.json --output /tmp/toroidal-ablation-study/cuda-smoke \
+  --device cuda --workers 1
+```
