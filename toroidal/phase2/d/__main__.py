@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import d0
+from . import d0, d1
 
 
 def main():
@@ -22,7 +22,33 @@ def main():
             p.add_argument("--steps", type=int, default=None, help="Defaults to the configured horizon")
         if name == "d0-report":
             p.add_argument("--output", type=Path, required=True)
+    for name in ("d1-evaluator", "d1-pilot", "d1-freeze", "d1-run"):
+        p = sub.add_parser(name)
+        p.add_argument("--root", type=Path, required=True)
+        p.add_argument("--config", type=Path, default=d1.CONFIG)
+        p.add_argument("--device", default="cuda")
+        if name in ("d1-evaluator", "d1-pilot", "d1-run"):
+            p.add_argument("--dataset", required=True, choices=["mnist", "fashion-mnist"])
+        if name in ("d1-pilot", "d1-run"):
+            p.add_argument("--geometry", required=True, choices=["E12", "M04", "M08", "T12", "Q12"])
+        if name == "d1-run":
+            p.add_argument("--seed", type=int, required=True)
+        if name == "d1-freeze":
+            p.add_argument("--pilot-summary", type=Path, required=True)
     args = parser.parse_args()
+    log = lambda message: print(message, flush=True)
+    if args.command.startswith("d1-"):
+        config = json.loads(args.config.read_text())
+        if args.command == "d1-evaluator":
+            d1.train_evaluator(args.root, config, args.dataset, args.device, log=log)
+        elif args.command == "d1-pilot":
+            d1.pilot(args.root, config, args.dataset, args.geometry, args.device, log=log)
+        elif args.command == "d1-freeze":
+            frozen = d1.freeze(args.root, config, args.device, json.loads(args.pilot_summary.read_text()))
+            print(f"Frozen D1 plan of {len(frozen['plan'])} pipelines as {frozen['freeze_id']}")
+        else:
+            d1.run_frozen(args.root, args.dataset, args.geometry, args.seed, args.device, log=log)
+        return
     config = json.loads(args.config.read_text())
     if args.command == "d0-manifest":
         d0.manifest(args.root, config, args.device)

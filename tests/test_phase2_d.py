@@ -415,5 +415,65 @@ class Replay(unittest.TestCase):
                         self.assertEqual(row["sha256"], d0.file_hash(root / "b/runs" / f"{geometry}-s1" / row["path"]))
 
 
+class D1Pipeline(unittest.TestCase):
+    def test_data_split_and_test_lock(self):
+        from toroidal.phase2.d.data import Dataset, TestLocked
+        data = Dataset("mnist")
+        self.assertEqual(len(np.intersect1d(data.indices["train"], data.indices["validation"])), 0)
+        self.assertEqual(len(data.indices["train"]) + len(data.indices["validation"]), 60000)
+        self.assertEqual(sorted(np.bincount(data.split("validation")[1])) [0] > 0, True)
+        with self.assertRaises(TestLocked):
+            data.split("test")
+        with self.assertRaises(TestLocked):
+            data.unlock_test(False)
+
+    def test_autoencoder_group_map_and_parameter_rules(self):
+        from toroidal.phase2.d.autoencoder import algebra_to_group, build_autoencoder, count
+        for name in ("E12", "M04", "M08", "T12", "Q12"):
+            group = ProductGroup(name)
+            v = torch.randn(7, 12)
+            from toroidal.phase2.d.d1 import canonical
+            group.validate(canonical(group, algebra_to_group(group, v).double()))
+            ae = build_autoencoder(name, 3)
+            self.assertEqual(ae(torch.rand(2, 1, 28, 28)).shape, (2, 1, 28, 28))
+            self.assertLess(abs(count(ae) - count(build_autoencoder("E12", 3))) / count(build_autoencoder("E12", 3)), 0.05)
+        # torus codes: integer shifts of encoder output do not change the decoded image
+        ae = build_autoencoder("T12", 4)
+        g = torch.rand(3, 12)
+        torch.testing.assert_close(ae.decode(g), ae.decode(g + 2.0), rtol=0, atol=1e-5)
+
+    def test_standardization_inverse_and_exact_resume(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from toroidal.phase2.d import d1
+        config = json.loads(d1.CONFIG.read_text())
+        config["autoencoder"] = {**config["autoencoder"], "milestones": [0, 10, 20], "validate_every": 10}
+        config["score"] = {**config["score"], "milestones": [0, 10, 20], "log_every": 10, "kid_milestones": [20]}
+        overrides = {"autoencoder_steps": 20, "score_steps": 20, "kid_milestones": [20]}
+        quiet = lambda *args: None
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            space = d1.load_evaluator(d1.Path("/tmp/toroidal-ablation-spongn/phase2d/d1"), "mnist", "cpu")
+            straight = d1.Pipeline(root / "a", config, "mnist", "M04", 0, "cpu", overrides)
+            straight.run(space, quiet)
+            short = {**overrides, "autoencoder_steps": 10}
+            partial = d1.Pipeline(root / "b", config, "mnist", "M04", 0, "cpu", short)
+            partial.train_autoencoder(d1.Dataset("mnist"), quiet)
+            resumed = d1.Pipeline(root / "b", config, "mnist", "M04", 0, "cpu", overrides)
+            resumed.run(space, quiet)
+            for name in ("ae-000020.pt", "score-000020.pt"):
+                a = torch.load(root / "a/runs/mnist-M04-s0" / name, weights_only=False)["model"]
+                b = torch.load(root / "b/runs/mnist-M04-s0" / name, weights_only=False)["model"]
+                for key in a:
+                    self.assertTrue(torch.equal(a[key], b[key]), f"{name} {key} differs after resume")
+            codes = torch.load(root / "a/runs/mnist-M04-s0/codes.pt", weights_only=False)
+            mask = codes["euclidean_mask"]
+            self.assertTrue(bool(mask[:8].all()) and not bool(mask[8:].any()))
+            raw = straight.unstandardize(codes, codes["train"])
+            torch.testing.assert_close(((raw - codes["mean"]) / codes["sd"])[:, mask], codes["train"][:, mask])
+            self.assertLess(float(codes["train"][:, mask].mean(0).abs().max()), 1e-6)
+
+
 if __name__ == "__main__":
     unittest.main()

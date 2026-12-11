@@ -77,15 +77,20 @@ class Diffusion:
         self._images = K.torus_image_count(schedule.torus_rate * 1.0)
 
     # -- noise --------------------------------------------------------------
-    def draw_noise(self, batch, generator):
+    def draw_noise(self, batch, generator, uniform_slots=None):
         """Matched standard normals of intrinsic shape, plus one uniform per SU(2) copy.
 
         Drawn on the CPU generator in FP64 so that the stream is backend independent.
-        For SU(2) the normal block supplies a uniformly distributed axis.
+        For SU(2) the normal block supplies a uniformly distributed axis. `uniform_slots`
+        fixes how many uniforms are drawn per example, so arms with different numbers
+        of SU(2) copies consume the stream identically (D1 uses 4). D0 used max(copies, 1).
         """
         normals = torch.randn(batch, self.group.intrinsic_dim, dtype=F64, generator=generator)
         copies = sum(f.count for f in self.group.factors if f.kind == "Q")
-        uniforms = torch.rand(batch, max(copies, 1), dtype=F64, generator=generator)[:, :copies]
+        slots = max(copies, 1) if uniform_slots is None else uniform_slots
+        if slots < copies:
+            raise ValueError("Too few uniform slots for the SU(2) copies")
+        uniforms = torch.rand(batch, slots, dtype=F64, generator=generator)[:, :copies]
         return normals.to(self.device), uniforms.to(self.device)
 
     # -- forward transition and scaled conditional-score targets ------------

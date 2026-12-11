@@ -79,3 +79,23 @@ def build_score(group, width, blocks, generator):
 
 def parameter_count(model):
     return sum(p.numel() for p in model.parameters() if p.requires_grad)
+
+
+def initialize_layers(module, stream_seed, residual_scale=0.1):
+    """D1 variant of `initialize` with one generator per layer name.
+
+    Layers with identical shapes get identical draws across geometries within a seed.
+    Only the input layer (feature width) and the T12 width differ.
+    """
+    from .autoencoder import layer_generator
+    for name, layer in module.named_modules():
+        if isinstance(layer, nn.Linear):
+            bound = 1.0 / math.sqrt(layer.in_features)
+            with torch.no_grad():
+                weight = torch.empty(layer.weight.shape, dtype=torch.float32)
+                weight.uniform_(-bound, bound, generator=layer_generator(stream_seed, name))
+                if name.endswith(".outer"):
+                    weight.mul_(residual_scale)
+                layer.weight.copy_(weight)
+                layer.bias.zero_()
+    return module
