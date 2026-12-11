@@ -475,5 +475,35 @@ class D1Pipeline(unittest.TestCase):
             self.assertLess(float(codes["train"][:, mask].mean(0).abs().max()), 1e-6)
 
 
+class D1Statistics(unittest.TestCase):
+    def test_contrast_labels_and_intervals(self):
+        import json
+        from scipy import stats
+        from toroidal.phase2.d import d1, d1_eval
+        config = json.loads(d1.CONFIG.read_text())
+        self.assertEqual(d1_eval.classify(0.006, 0.02, 0.005), "practical gain supported")
+        self.assertEqual(d1_eval.classify(-0.03, -0.001, 0.005), "harm supported")
+        self.assertEqual(d1_eval.classify(-0.002, 0.004, 0.005), "practical gain excluded")
+        self.assertEqual(d1_eval.classify(-0.01, 0.02, 0.005), "inconclusive")
+        rng = np.random.default_rng(0)
+        rows = []
+        for dataset in config["datasets"]:
+            for seed in range(8):
+                base = 0.05 + 0.01 * rng.standard_normal()
+                for geometry in config["geometries"]:
+                    shift = {"E12": 0.0, "M04": 0.02, "M08": 0.0, "T12": -0.03, "Q12": 0.0}[geometry]
+                    value = base - shift + 0.001 * rng.standard_normal()
+                    rows.append({"dataset": dataset, "geometry": geometry, "seed": seed,
+                                 "endpoints": {"terminal": {"kid_mean": value}}})
+        out = {(c["dataset"], c["candidate"]): c for c in d1_eval.contrasts(rows, config, "terminal", replicates=2000)}
+        self.assertEqual(len(out), 8)
+        self.assertEqual(out["mnist", "M04"]["outcome"], "practical gain supported")
+        self.assertEqual(out["mnist", "T12"]["outcome"], "harm supported")
+        c = out["mnist", "M08"]
+        gains = np.array(list(c["per_seed"].values()))
+        half = stats.t.ppf(1 - 0.05 / 16, 7) * gains.std(ddof=1) / math.sqrt(8)
+        self.assertAlmostEqual(c["simultaneous_95"][1] - c["mean_gain"], half, places=12)
+
+
 if __name__ == "__main__":
     unittest.main()

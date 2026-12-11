@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from . import d0, d1
+from . import d0, d1, d1_eval
 
 
 def main():
@@ -35,8 +35,37 @@ def main():
             p.add_argument("--seed", type=int, required=True)
         if name == "d1-freeze":
             p.add_argument("--pilot-summary", type=Path, required=True)
+    for name in ("d1-audit", "d1-evaluate", "d1-control", "d1-tables"):
+        p = sub.add_parser(name)
+        p.add_argument("--root", type=Path, required=True)
+        p.add_argument("--device", default="cpu")
+        if name == "d1-evaluate":
+            p.add_argument("--dataset", choices=["mnist", "fashion-mnist"], default=None)
+        if name == "d1-control":
+            p.add_argument("--kind", choices=["chart", "sensitivity"], required=True)
+            p.add_argument("--run-id", required=True)
+        if name == "d1-tables":
+            p.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     log = lambda message: print(message, flush=True)
+    if args.command in ("d1-audit", "d1-evaluate", "d1-control", "d1-tables"):
+        if args.command == "d1-audit":
+            result = d1_eval.audit(args.root)
+            print(json.dumps({k: result[k] for k in ("runs", "complete", "passed")}), len(result["problems"]), "problems")
+        elif args.command == "d1-evaluate":
+            d1_eval.evaluate_all(args.root, args.device, datasets=None if args.dataset is None else [args.dataset],
+                                 log=log)
+        elif args.command == "d1-control":
+            frozen = d1_eval.read_json(args.root / "manifest.json")
+            run = [r for r in frozen["plan"] if r["id"] == args.run_id][0]
+            function = d1_eval.chart_control if args.kind == "chart" else d1_eval.sampling_sensitivity
+            if args.kind == "chart":
+                function(args.root, frozen["config"], run, args.device, log=log)
+            else:
+                function(args.root, frozen["config"], run, args.device)
+        else:
+            d1_eval.write_tables(args.root, args.output)
+        return
     if args.command.startswith("d1-"):
         config = json.loads(args.config.read_text())
         if args.command == "d1-evaluator":
