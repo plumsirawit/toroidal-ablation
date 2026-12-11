@@ -236,7 +236,7 @@ def prepare_test(root, dataset, device, audit_result, frozen):
             "test_nearest_train": nearest_distance(real.float(), space(train).float())}, space(train).float()
 
 
-def evaluate_all(root, device, datasets=None, log=print):
+def evaluate_all(root, device, datasets=None, run_ids=None, log=print):
     root = Path(root)
     frozen = read_json(root / "manifest.json")
     result = read_json(root / "audit.json")
@@ -246,14 +246,16 @@ def evaluate_all(root, device, datasets=None, log=print):
     (root / "evaluation").mkdir(exist_ok=True)
     plan = frozen["plan"]
     for dataset in config["datasets"] if datasets is None else datasets:
-        runs = [r for r in plan if r["dataset"] == dataset]
+        runs = [r for r in plan if r["dataset"] == dataset and (run_ids is None or r["id"] in run_ids)]
         if not runs:
             continue
         test, train_bank = prepare_test(root, dataset, device, result, frozen)
-        write_json(root / "evaluation" / f"{dataset}-real-reference.json",
-                   {"test_nearest_train_distance_mean": float(test["test_nearest_train"].mean()),
-                    "test_nearest_train_distance_median": float(test["test_nearest_train"].median()),
-                    "real_classes": class_summary(test["space"], test["images"][test["subset_index"]])})
+        reference = root / "evaluation" / f"{dataset}-real-reference.json"
+        if not reference.exists():
+            write_json(reference,
+                       {"test_nearest_train_distance_mean": float(test["test_nearest_train"].mean()),
+                        "test_nearest_train_distance_median": float(test["test_nearest_train"].median()),
+                        "real_classes": class_summary(test["space"], test["images"][test["subset_index"]])})
         for run in runs:
             evaluate_run(root, config, run, device, test, train_bank, log)
 

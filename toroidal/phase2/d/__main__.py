@@ -41,6 +41,7 @@ def main():
         p.add_argument("--device", default="cpu")
         if name == "d1-evaluate":
             p.add_argument("--dataset", choices=["mnist", "fashion-mnist"], default=None)
+            p.add_argument("--run-id", default=None)
         if name == "d1-control":
             p.add_argument("--kind", choices=["chart", "sensitivity"], required=True)
             p.add_argument("--run-id", required=True)
@@ -54,7 +55,7 @@ def main():
             print(json.dumps({k: result[k] for k in ("runs", "complete", "passed")}), len(result["problems"]), "problems")
         elif args.command == "d1-evaluate":
             d1_eval.evaluate_all(args.root, args.device, datasets=None if args.dataset is None else [args.dataset],
-                                 log=log)
+                                 run_ids=None if args.run_id is None else {args.run_id}, log=log)
         elif args.command == "d1-control":
             frozen = d1_eval.read_json(args.root / "manifest.json")
             run = [r for r in frozen["plan"] if r["id"] == args.run_id][0]

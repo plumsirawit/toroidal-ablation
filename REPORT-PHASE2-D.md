@@ -143,3 +143,91 @@ OMP_NUM_THREADS=4 bash scripts/run_phase2_d0.sh "$root" cuda   # oracle + 9 lear
 for g in R3 T3 Q3; do "$python" -m toroidal.phase2.d d0-discrimination --root "$root" --geometry $g; done
 "$python" -m toroidal.phase2.d d0-report --root "$root" --output results/phase2/d/d0
 ```
+
+# D1: learned-latent image diffusion
+
+Status: frozen 11 December 2026 at 17:29 UTC (freeze id `e571f7e8…`, training
+code `e8ff030`). All 80 pipelines are running. Results will be added only
+after the cohort is complete and the audit passes.
+
+## Design as frozen
+
+The study pairs 2 datasets (MNIST, Fashion-MNIST) with 5 geometries at d = 12
+and 8 paired seeds, for 80 end-to-end pipelines:
+
+| ID | Group | Feature width | Autoencoder parameters (encoder + decoder) | Score width | Score parameters |
+|---|---|---:|---:|---:|---:|
+| E12 | R¹² | 12 | 436,460 + 439,521 | 256 | 549,132 |
+| M04 | R⁸ × T⁴ | 16 | 436,460 + 440,033 | 256 | 550,156 |
+| M08 | R⁴ × T⁸ | 20 | 436,460 + 440,545 | 256 | 551,180 |
+| T12 | T¹² | 24 | 436,460 + 441,057 | 255 | 548,007 |
+| Q12 | SU(2)⁴ | 16 | 436,460 + 440,033 | 256 | 550,156 |
+
+All autoencoders are within 0.18% of E12, so the decoder-width rule
+(triggered above 5%) did not apply. The score widths follow the
+nearest-parameter-count rule; only T12 changes, to 255.
+
+Q12 was predeclared eligible before any D1 training, because the SU(2)
+factor passed D0.
+
+Each seed cell shares named streams across the five geometries. These cover
+initialization (per layer, so identically shaped layers start identical),
+autoencoder and score minibatch order, time indices, corruption noise, and
+validation and test generation. Every arm draws four uniforms per example, so
+all arms consume the corruption stream in step. The pilot used the
+independent seed 8.
+
+**Data.** The official IDX files match their published MD5s. Each training
+set is split once into 55,000 / 5,000 by a stratified permutation from
+`SeedSequence(24121141)`. A stratified 5,000-image test subset is fixed by
+index. The test set is locked in code until the audit passes.
+
+**Evaluators.** One classifier per dataset is trained on training images
+only and frozen with its SHA-256 hash:
+
+| Dataset | Validation accuracy | Gate | Selected update | Validation ECE |
+|---|---:|---:|---:|---:|
+| MNIST | 99.08% | 97% | 3,500 | 0.007 |
+| Fashion-MNIST | 92.52% | 85% | 9,000 | 0.048 |
+
+**Feature standardization.** Of the 128 standardized features, 36 (MNIST) and
+35 (Fashion-MNIST) have a training SD below the 10⁻³ floor. All of the
+Fashion-MNIST units and 34 of the MNIST units are exactly dead on training
+images. The other two MNIST units can reach a standardized value of about 86
+on uniform-noise images. Every KID evaluation therefore records feature
+outliers. In the pilot, the largest floored-dimension value on generated
+images was 8.3.
+
+## Pre-freeze calibration
+
+**KID scale.** Real-vs-real KID uses training images against validation
+images, with the same estimators as the main analysis (6 replicates):
+
+| Dataset | 10×500 estimator: mean | 10×500 estimator: SD | 4×256 estimator: mean | 4×256 estimator: SD |
+|---|---:|---:|---:|---:|
+| MNIST | 0.0018 | 0.0048 | 0.0011 | 0.0054 |
+| Fashion-MNIST | -0.0060 | 0.0127 | -0.0049 | 0.0167 |
+
+The practical threshold δ_KID = 0.005 was kept, but Monte Carlo noise alone
+makes it hard to reach. With two replicates per seed and eight seeds, the
+Bonferroni half-widths from estimator noise are about 0.007 (MNIST) and
+0.018 (Fashion-MNIST). The owner was told this before the freeze.
+
+**Pilot.** The pilot ran 500 autoencoder and 1,000 score updates per cell, on
+train and validation data only. All 10 cells completed. Pilot validation KID
+was 0.27–0.66, and every prior gate passed: the OU conditional KL was about
+3 × 10⁻⁷ per dimension, and the compact total-variation bounds were at most
+1.7 × 10⁻⁴. The projected cost of the main cohort is 26 CPU process-hours.
+
+## Deviation: CPU execution
+
+The host's only GPU, an L40S, was taken by another user's job, which grew
+from 31 GB to 43.2 GB of the card's 46 GB. The first GPU pilot attempt
+failed with out-of-memory errors while loading data, before any training;
+those logs are preserved. The other job was left alone, and its remaining
+memory was not used, because doing so could have caused it to fail.
+
+D1 was therefore frozen with `device=cpu` and runs 10 pipelines at a time
+with 4 threads each. This keeps one consistent backend for all arms. It
+departs from the specification's wording, "one approved accelerator". CPU use
+was approved by the owner. Compute is reported in CPU process-hours.
