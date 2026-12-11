@@ -1,0 +1,8 @@
+{
+  "freeze_id": "6b6426cc9ce761914c0ff20a41ef5e50286b6d125cff73145a03c6f49ac6e891",
+  "scheduled": 576,
+  "trained": 576,
+  "failed": 0,
+  "checkpoint_count": 5705,
+  "failures": []
+}

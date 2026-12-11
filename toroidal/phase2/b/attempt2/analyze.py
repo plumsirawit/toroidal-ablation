@@ -425,6 +425,37 @@ def report(root,out,manifest,audit,estimates,arm_rows,thresholds,attrition,resou
                 "The interval rules out the prespecified practical B-nc gain under the paired interval assumptions."
                 if exclusion=="excluded" else
                 "The replication leaves the practical gain uncertain. The effect estimate and its interval are the basis for this conclusion.")
+    by_effect = {(r["task"],r["effect"]):r for r in estimates}
+    by_arm = {(r["task"],r["arm"]):r for r in arm_rows}
+    algebra,optimizer,interaction = (by_effect["B-nc",name] for name in ("algebra","optimizer","interaction"))
+    sym,add = (by_effect[task,"full"] for task in ("B-sym","B-add"))
+    reference,full,update_only = (by_arm["B-nc",arm] for arm in ("B00","B11","B01"))
+    relative_time = (full["terminal_training_seconds_mean"]/reference["terminal_training_seconds_mean"]-1
+                     if full["completed"] and reference["completed"] else None)
+    effect_context = (
+        "The original Branch B point estimate was +0.0589 nats per component on its single shared split. "
+        f"The fresh-panel estimate was {show(main['gain'])}. This comparison of point estimates is descriptive. "
+        f"The B-nc algebra and optimizer main effects were {show(algebra['gain'])} and {show(optimizer['gain'])}, "
+        f"with simultaneous intervals {interval_str(algebra)} and {interval_str(optimizer)}. "
+        f"The interaction estimate was {show(interaction['gain'])} with interval {interval_str(interaction)}."
+    )
+    accuracy_context = (
+        f"The B-nc optimizer-only arm reached {show(update_only['terminal_test_accuracy_mean'],100,2)}% "
+        f"mean joint accuracy, and the reference reached {show(reference['terminal_test_accuracy_mean'],100,2)}%. "
+        "This accuracy comparison is descriptive. "
+        f"The full B-sym gain was {show(sym['gain'])}, with simultaneous interval {interval_str(sym)}. "
+        f"The full B-add interval was {interval_str(add)}, and its reference reached "
+        f"{show(by_arm['B-add','B00']['terminal_test_accuracy_mean'],100,2)}% joint accuracy."
+    )
+    timing_context = (f"In B-nc, the full arm used {show(relative_time,100,1)}% "
+                      "more mean training time at the fixed exposure."
+                      if relative_time is not None and relative_time>0 else "")
+    recommendation = (
+        "A future study could test the supported instance in a new prespecified setting, subject to approval."
+        if exclusion=="supported" else
+        "Close this training sweep at its prespecified boundary. The archived paired trajectories provide "
+        "a basis for examining seed-dependent failures and which prediction stages rely on the bracket."
+    )
     note=f"""# Phase II Branch B Attempt 2
 
 {audit['trained']} of {audit['scheduled']} main trajectories completed. The audit
@@ -435,11 +466,16 @@ model and Adam packets.
 
 {conclusion}
 
+{effect_context}
+
+{accuracy_context}
+
 ## Protocol
 
-The independently seeded panel is the unit of inference. Each of the 48
-panels shared one vocabulary, grouped split, initialization and minibatch
-order across all 12 cells. Training counts ranged from {min(train_counts):,}
+The independently seeded panel is the unit of inference. Each panel shared
+one vocabulary, grouped split and minibatch order across all 12 cells. The
+four arms received identical parameter initialization within a task and
+panel. Training counts ranged from {min(train_counts):,}
 to {max(train_counts):,} ordered pairs. Controls kept reversed pairs together
 and covered all training classes and tokens. The tasks used additive,
 alternating bilinear and symmetric bilinear targets. B-sym is isomorphic
@@ -496,6 +532,8 @@ measured batches of 256.
 
 {timing}
 
+{timing_context}
+
 {work}
 
 ## Mechanistic observations
@@ -525,6 +563,8 @@ after the checkpoint and inventory audit. Both tested laws have a
 contractible underlying manifold. A transfer result on B-sym would concern
 a different synthetic bilinear target.
 
+{recommendation}
+
 The durable archive is `{root}` on willbanks. The portable index is
 `analysis/checkpoint-index.csv`. The `analysis/` directory contains paired
 effects, attainment, probes, interventions, figures and the archive manifest.
@@ -538,6 +578,12 @@ for reproduction and export commands.
 
 {conclusion}
 
+{effect_context}
+
+{accuracy_context}
+
+{timing_context}
+
 The panel design separates the contribution of forward noncommutative
 operations from the basis and composition law used by Adam. Both factors
 use the same parameter shapes and share initialization within each panel.
@@ -549,6 +595,8 @@ seeded partitions. The four-arm comparisons and frozen prediction
 interventions answer different questions about training and trained-model
 dependence. The [full report](../../../../REPORT-PHASE2-B-ATTEMPT2.md)
 includes joint and component performance, efficiency and archive details.
+
+{recommendation}
 """)
 
 

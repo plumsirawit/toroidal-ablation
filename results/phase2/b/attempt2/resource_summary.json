@@ -1,0 +1,8 @@
+{
+  "gpu_samples": 717,
+  "gpu_utilization_median": 97.0,
+  "gpu_utilization_p95": 98.0,
+  "gpu_peak_total_memory_used_mib": 40611.0,
+  "cpu_samples": 716,
+  "cpu_busy_median": 62.0
+}

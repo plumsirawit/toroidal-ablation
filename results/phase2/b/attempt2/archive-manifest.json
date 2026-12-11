@@ -1,0 +1,27 @@
+{
+  "freeze_id": "6b6426cc9ce761914c0ff20a41ef5e50286b6d125cff73145a03c6f49ac6e891",
+  "model_format": "phase2b-attempt2-factorial-v1",
+  "checkpoint_index": "analysis/checkpoint-index.csv",
+  "raw_curves": "runs/*/attempt-*/curve.jsonl.gz",
+  "fit_data": "data/panel-*/{train,validation}.npz",
+  "holdout": "regenerate from vocabulary/partition seeds and compare to manifest hashes",
+  "training_config": "manifest.json",
+  "measured_evaluation": "evaluation.json",
+  "verified_packets": 5705,
+  "selection": "analysis/mechanism_selection.json",
+  "analysis_tables": [
+    "analysis/per_run.csv",
+    "analysis/paired_panels.csv",
+    "analysis/contrasts.csv",
+    "analysis/arm_summary.csv",
+    "analysis/attainment.csv",
+    "analysis/attainment_summary.csv",
+    "analysis/alignment.csv",
+    "analysis/mechanisms.csv",
+    "analysis/bracket_interventions.csv"
+  ],
+  "analysis_source_sha256": {
+    "analyze.py": "e6f16d894f6849b50bb397d977096f41d3d0db7760922cc696343147272c5dd6",
+    "interpret.py": "d3ebff44d1c2037119ab5f26fcdb042ca318025ea9104a2e25514bd1587a0c20"
+  }
+}

@@ -76,6 +76,10 @@ The reporting parser accepts the host's extra guest-time column in
 The report is written to the durable archive before checkout export.
 A checkout quota error is recorded in `analysis/publication-status.json`
 and the durable report stays available.
+After evaluation, the report adds an interpretation of the observed
+effects and distinguishes the descriptive accuracy and timing comparisons.
+The freeze contains the original analysis fingerprints, and the archive
+manifest contains the fingerprints used to render the final report.
 
 ## Replay and artifacts
 
