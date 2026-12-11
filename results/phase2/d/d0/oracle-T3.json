@@ -1,0 +1,89 @@
+{
+  "geometry": "T3",
+  "floor": {
+    "mmd2_real_vs_real": -5.78981306564863e-06,
+    "moments_real_vs_real": {
+      "moments": 27,
+      "max_abs_error": 0.011605475496764633,
+      "max_error_over_tolerance": 0.29090141135403536,
+      "passed": true
+    }
+  },
+  "bandwidths": [
+    0.1782880947325778,
+    0.3565761894651556,
+    0.7131523789303112
+  ],
+  "oracle": {
+    "prior_start": {
+      "128": {
+        "mmd2": 1.9973405222195595e-05,
+        "moments": {
+          "moments": 27,
+          "max_abs_error": 0.010615705360742689,
+          "max_error_over_tolerance": 0.5307852680371344,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      },
+      "256": {
+        "mmd2": 8.657213457441415e-06,
+        "moments": {
+          "moments": 27,
+          "max_abs_error": 0.012204281216763521,
+          "max_error_over_tolerance": 0.3505853469009263,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      },
+      "512": {
+        "mmd2": 1.5099439508059476e-05,
+        "moments": {
+          "moments": 27,
+          "max_abs_error": 0.01447155665639932,
+          "max_error_over_tolerance": 0.6074742617328233,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      }
+    },
+    "true_marginal_start": {
+      "128": {
+        "mmd2": 3.541254922456716e-05,
+        "moments": {
+          "moments": 27,
+          "max_abs_error": 0.011923760802823202,
+          "max_error_over_tolerance": 0.4938251322583076,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      },
+      "256": {
+        "mmd2": 6.4617056501070635e-06,
+        "moments": {
+          "moments": 27,
+          "max_abs_error": 0.011734140969580614,
+          "max_error_over_tolerance": 0.34507797458238826,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      },
+      "512": {
+        "mmd2": -1.5269957837960035e-05,
+        "moments": {
+          "moments": 27,
+          "max_abs_error": 0.009249964180183229,
+          "max_error_over_tolerance": 0.2897823661052517,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      }
+    }
+  },
+  "prior_bounds": {
+    "torus_tv_bound": 4.3109558431965766e-05,
+    "compact_total_tv_bound": 4.3109558431965766e-05
+  },
+  "su2_table": null,
+  "mixture_table": null
+}

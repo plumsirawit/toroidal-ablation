@@ -1,0 +1,159 @@
+{
+  "stage": "D0",
+  "config": {
+    "stage": "D0",
+    "geometries": [
+      "R3",
+      "T3",
+      "Q3"
+    ],
+    "seed_entropy": 24121140,
+    "seeds": 3,
+    "seed_derivation": "SeedSequence(24121140).spawn(4): children 0-2 are training seeds, child 3 is the shared evaluation stream. Each training child spawns (init, data, time, corruption, generation).",
+    "steps": 10000,
+    "diagnostic_steps": 20000,
+    "batch_size": 256,
+    "learning_rate": 0.001,
+    "adam_betas": [
+      0.9,
+      0.999
+    ],
+    "adam_eps": 1e-08,
+    "weight_decay": 0.0,
+    "width": 128,
+    "blocks": 4,
+    "milestones": [
+      0,
+      1000,
+      3000,
+      5000,
+      10000,
+      20000
+    ],
+    "log_every": 500,
+    "evaluation_bank": 20000,
+    "bandwidth_reference": 4000,
+    "nfe": [
+      128,
+      256,
+      512
+    ],
+    "precision": "FP32 network training with AMP and TF32 disabled; kernels, targets and group states in FP64",
+    "moment_features": "unit-scale invariant features: R coordinates, torus (cos 2 pi v, sin 2 pi v), quaternion components; means and upper-triangular second moments",
+    "mmd": "unbiased MMD^2 in network invariant features, average of Gaussian RBF kernels exp(-d^2/(2h^2)) with h = median pairwise distance of 4,000 data-law reference samples times {0.5, 1, 2}",
+    "gate": {
+      "oracle_nfe": [
+        256,
+        512
+      ],
+      "oracle_moment_floor": 0.02,
+      "oracle_mmd2_max": 0.01,
+      "learned_score_improvement_min": 0.25,
+      "learned_mmd2_max": 0.05,
+      "learned_nfe": 256,
+      "learned_seeds_required": 2
+    }
+  },
+  "config_hash": "2559ea4b83a08ef9ebb9e1b9160cb8454c6545b5ae56784f053dca390bf47965",
+  "mixtures": {
+    "R3": {
+      "centers": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0
+        ]
+      ],
+      "variance": 0.04
+    },
+    "T3": {
+      "centers_turns": [
+        [
+          0.12,
+          0.22,
+          0.32
+        ],
+        [
+          0.62,
+          0.72,
+          0.82
+        ],
+        [
+          0.9,
+          0.1,
+          0.55
+        ]
+      ],
+      "tau": 0.005
+    },
+    "Q3": {
+      "centers_exp_of": [
+        [
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          1.4,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.4,
+          0.0
+        ]
+      ],
+      "tau": 0.08
+    },
+    "weights": "equal (1/3 each)"
+  },
+  "schedule": {
+    "torus_rate": 0.6,
+    "su2_rate": 10.0,
+    "ou_rate": 16.0,
+    "epsilon": 0.001,
+    "steps": 256,
+    "grid": "u_j = eps + (1 - eps) (j/N)^2",
+    "training_time": "uniform over main grid indices"
+  },
+  "source_revision": "5e95ea6fa6ad9ce7ecbec1b624689cb46894a4ecd036be704dfdd5b57121a628",
+  "sources": {
+    "toroidal/phase2/d/__init__.py": "fe0f87c94986992acb4d18cc412830d802383f37f00c7d84dc24e400150f9e49",
+    "toroidal/phase2/d/__main__.py": "61eb90a3d2adf7dfccfbc292acc9a6e95f7da37ea971e4af89d4ed06c7a7cea5",
+    "toroidal/phase2/d/d0.py": "1e05c4fa4c5a4be44f08b9f2ebbd4cb22d0d536f5828ab9aa0feec4a3052d1cf",
+    "toroidal/phase2/d/diffusion.py": "a70d118112df016762669bf4801974c0246c3b934690e88cf78ddd2a01933235",
+    "toroidal/phase2/d/groups.py": "cd00cc2d7f1c81e21b16fb1ccd7cf72e93740442b077afd23a2014ccdc05a888",
+    "toroidal/phase2/d/kernels.py": "8edbcea58bb39f4d3bbde432738a2aec89dd397c80ea29d9fdc3b9c39334fbfb",
+    "toroidal/phase2/d/metrics.py": "0e4b51e0f427d7075ee243fb0b0cfd485042d82ad47c803d3606e1b44c265b76",
+    "toroidal/phase2/d/protocol.py": "3553c2e161ff0f2b6876c91789ddf93fe31b39926f07f25ab29ae9209f124cbc",
+    "toroidal/phase2/d/score.py": "ad56734ca14cecc3351f082b689a054baac224d579d7163f559813bf09dcad8e",
+    "toroidal/phase2/d/synthetic.py": "18eacb45cb589f25b82467d3c627fddb75376d31a0676b28699c379928af16a4",
+    "PHASE2_BRANCH_D.md": "f64d4da8352c3916b7c2701b4c55740b0dd9af22fb8e7ac0bdfee5eefc5a377e",
+    "tests/test_phase2_d.py": "5c9c7868a0b576100bcd9d36d155f6728f8c3fb9162c069d66a987b325eae38a"
+  },
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "accelerator": "NVIDIA L40S",
+    "device": "cuda",
+    "torch_threads": 4,
+    "hostname": "ribeiro",
+    "numpy": "1.26.4",
+    "gpu_query": "driver_version, memory.total [MiB], memory.free [MiB], utilization.gpu [%]\n615.71.09, 46068 MiB, 14486 MiB, 0 %"
+  },
+  "created_utc": "2026-12-11T17:06:26.834431+00:00"
+}

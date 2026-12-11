@@ -1,0 +1,30 @@
+# Branch D D0 correctness transcript
+# 2026-12-11T17:13:41Z host=ribeiro revision=5e95ea6 torch=2.7.1+cu128
+test_scaled_targets_match_conditional_scores (tests.test_phase2_d.ForwardLaws.test_scaled_targets_match_conditional_scores) ... ok
+test_su2_forward_axis_and_semigroup (tests.test_phase2_d.ForwardLaws.test_su2_forward_axis_and_semigroup) ... ok
+test_su2_heat_law_moments_and_radial_ks (tests.test_phase2_d.ForwardLaws.test_su2_heat_law_moments_and_radial_ks) ... ok
+test_su2_small_increment_random_walk (tests.test_phase2_d.ForwardLaws.test_su2_small_increment_random_walk) ... ok
+test_torus_and_ou_marginals_and_semigroup (tests.test_phase2_d.ForwardLaws.test_torus_and_ou_marginals_and_semigroup) ... ok
+test_radial_tables_whole_grid (tests.test_phase2_d.Kernels.test_radial_tables_whole_grid) ... ok
+test_su2_endpoints_and_positivity (tests.test_phase2_d.Kernels.test_su2_endpoints_and_positivity) ... ok
+test_su2_kernel_against_high_precision (tests.test_phase2_d.Kernels.test_su2_kernel_against_high_precision) ... ok
+test_su2_left_trivialized_score_finite_differences (tests.test_phase2_d.Kernels.test_su2_left_trivialized_score_finite_differences) ... ok
+test_terminal_prior_bounds (tests.test_phase2_d.Kernels.test_terminal_prior_bounds) ... ok
+test_torus_kernel_representations_and_invariance (tests.test_phase2_d.Kernels.test_torus_kernel_representations_and_invariance) ... ok
+test_group_axioms_and_exp (tests.test_phase2_d.Quaternions.test_group_axioms_and_exp) ... ok
+test_product_layout_and_features (tests.test_phase2_d.Quaternions.test_product_layout_and_features) ... ok
+test_right_multiplication_convention (tests.test_phase2_d.Quaternions.test_right_multiplication_convention) ... ok
+  index = [json.loads(line) for line in (root / "b/runs" / f"{geometry}-s1/index.jsonl").open()]
+  index = [json.loads(line) for line in (root / "b/runs" / f"{geometry}-s1/index.jsonl").open()]
+  index = [json.loads(line) for line in (root / "b/runs" / f"{geometry}-s1/index.jsonl").open()]
+  index = [json.loads(line) for line in (root / "b/runs" / f"{geometry}-s1/index.jsonl").open()]
+ok
+test_compact_reverse_from_heat_kernel_target (tests.test_phase2_d.Reverse.test_compact_reverse_from_heat_kernel_target)
+A point mass evolved to tau: the exact marginal score transports Haar back to K_{tau+a eps}. ... ok
+test_ou_reverse_drift_sign_with_exact_gaussian_score (tests.test_phase2_d.Reverse.test_ou_reverse_drift_sign_with_exact_gaussian_score)
+Data N(mu, s^2): the exact marginal is N(m mu, m^2 s^2 + sigma^2). ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 83.401s
+
+OK

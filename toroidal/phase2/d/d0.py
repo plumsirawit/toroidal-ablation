@@ -357,3 +357,24 @@ def report(root, config, output):
     summary = {"stage": "D0", "decisions": decisions, "manifest": read_json(root / "manifest.json")}
     write_json(output / "gate.json", summary)
     return summary
+
+
+def discrimination(root, config, geometry, device):
+    """Diagnostic only: discrepancy of deliberately wrong samplers, to calibrate the gate's scale.
+
+    Not part of the gate. Uses the shared evaluation stream's oracle child (slots 6 and 7).
+    """
+    deterministic(device)
+    ctx = Context(config, geometry, 0, device)
+    banks = Banks(ctx)
+    size = banks.reference_a.shape[0]
+    g = generator_from(banks.streams["oracle"].spawn(8)[6])
+    prior = ctx.diffusion.prior(size, g)
+    flipped, _ = ctx.diffusion.sample(lambda x, u: -ctx.oracle_score(x, u), size, 256, g)
+    coarse, _ = ctx.diffusion.sample(ctx.oracle_score, size, 8, generator_from(banks.streams["oracle"].spawn(8)[7]))
+    result = {"geometry": geometry, "note": "diagnostic calibration of MMD^2 and moments; not a gate input",
+              "prior_without_diffusion": banks.distribution(prior, ctx.group),
+              "oracle_score_sign_flipped_256": banks.distribution(flipped, ctx.group),
+              "oracle_8_steps": banks.distribution(coarse, ctx.group)}
+    write_json(Path(root) / "oracle" / f"{geometry}-discrimination.json", result)
+    return result

@@ -1,0 +1,31 @@
+{
+  "geometry": "R3",
+  "note": "diagnostic calibration of MMD^2 and moments; not a gate input",
+  "prior_without_diffusion": {
+    "mmd2": 0.08888265725567301,
+    "moments": {
+      "moments": 9,
+      "max_abs_error": 0.9417672195534404,
+      "max_error_over_tolerance": 18.979762476458617,
+      "passed": false
+    }
+  },
+  "oracle_score_sign_flipped_256": {
+    "mmd2": 0.6076717889632749,
+    "moments": {
+      "moments": 9,
+      "max_abs_error": 1.2359629268157781e+22,
+      "max_error_over_tolerance": 20.10716167507503,
+      "passed": false
+    }
+  },
+  "oracle_8_steps": {
+    "mmd2": 0.016739630058493216,
+    "moments": {
+      "moments": 9,
+      "max_abs_error": 0.21865616647873817,
+      "max_error_over_tolerance": 10.932808323936909,
+      "passed": false
+    }
+  }
+}

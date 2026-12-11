@@ -1,0 +1,88 @@
+{
+  "geometry": "R3",
+  "floor": {
+    "mmd2_real_vs_real": 2.0689835487086583e-06,
+    "moments_real_vs_real": {
+      "moments": 9,
+      "max_abs_error": 0.008126289719587843,
+      "max_error_over_tolerance": 0.31173081497152605,
+      "passed": true
+    }
+  },
+  "bandwidths": [
+    0.6911850482614635,
+    1.382370096522927,
+    2.764740193045854
+  ],
+  "oracle": {
+    "prior_start": {
+      "128": {
+        "mmd2": 2.557972756322968e-05,
+        "moments": {
+          "moments": 9,
+          "max_abs_error": 0.00968847626810129,
+          "max_error_over_tolerance": 0.31372572746322214,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      },
+      "256": {
+        "mmd2": 2.446339568851208e-05,
+        "moments": {
+          "moments": 9,
+          "max_abs_error": 0.011456514341540547,
+          "max_error_over_tolerance": 0.42356902698766863,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      },
+      "512": {
+        "mmd2": -2.1779519077336218e-05,
+        "moments": {
+          "moments": 9,
+          "max_abs_error": 0.00841335792696507,
+          "max_error_over_tolerance": 0.31140936709432315,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      }
+    },
+    "true_marginal_start": {
+      "128": {
+        "mmd2": 4.183256557555026e-05,
+        "moments": {
+          "moments": 9,
+          "max_abs_error": 0.013887970841683639,
+          "max_error_over_tolerance": 0.512692100624962,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      },
+      "256": {
+        "mmd2": -1.2420399571055896e-06,
+        "moments": {
+          "moments": 9,
+          "max_abs_error": 0.004976702079660389,
+          "max_error_over_tolerance": 0.223464887856685,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      },
+      "512": {
+        "mmd2": 5.368519399939764e-05,
+        "moments": {
+          "moments": 9,
+          "max_abs_error": 0.014465969580853074,
+          "max_error_over_tolerance": 0.42184213746270305,
+          "passed": true
+        },
+        "quaternion_correction_max": 0.0
+      }
+    }
+  },
+  "prior_bounds": {
+    "compact_total_tv_bound": 0.0
+  },
+  "su2_table": null,
+  "mixture_table": null
+}
