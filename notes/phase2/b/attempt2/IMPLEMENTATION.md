@@ -73,6 +73,9 @@ The training revision is `d662cda` and the freeze identity starts with
 
 The reporting parser accepts the host's extra guest-time column in
 `vmstat`. This reporting correction was made before held-out evaluation.
+The report is written to the durable archive before checkout export.
+A checkout quota error is recorded in `analysis/publication-status.json`
+and the durable report stays available.
 
 ## Replay and artifacts
 

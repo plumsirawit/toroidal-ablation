@@ -3,6 +3,7 @@
 import argparse
 from collections import defaultdict
 import csv
+import errno
 import hashlib
 from pathlib import Path
 from statistics import mean, median
@@ -551,6 +552,22 @@ includes joint and component performance, efficiency and archive details.
 """)
 
 
+def publish(output,root,repository):
+    dest=repository/"results/phase2/b/attempt2"
+    notes=repository/"notes/phase2/b/attempt2"
+    dest.mkdir(parents=True,exist_ok=True)
+    notes.mkdir(parents=True,exist_ok=True)
+    for key in ("per_run","paired_panels","contrasts","arm_summary","attainment_summary","status"):
+        if (output/f"{key}.csv").is_file():
+            copy_atomically(output/f"{key}.csv",dest/f"{key}.csv")
+    for key in ("audit.json","resource_summary.json","archive-manifest.json","complete_panels_sensitivity.json"):
+        copy_atomically(output/key,dest/key)
+    for key in ("manifest.json","plan.json","commands.jsonl"):
+        copy_atomically(root/key,dest/key)
+    copy_atomically(output/"REPORT-PHASE2-B-ATTEMPT2.md",repository/"REPORT-PHASE2-B-ATTEMPT2.md")
+    copy_atomically(output/"SCIENTIFIC-NOTE.md",notes/"SCIENTIFIC-NOTE.md")
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",required=True,type=Path)
@@ -600,16 +617,15 @@ def main():
     mechanism_figures(output,config,mechanism,ablations)
     report(root,output,manifest,audit,effects,summaries,thresholds,complete,resources,mechanism,ablations)
     if args.repository:
-        dest=args.repository/"results/phase2/b/attempt2"
-        for key in ("per_run","paired_panels","contrasts","arm_summary","attainment_summary","status"):
-            if (output/f"{key}.csv").is_file():
-                copy_atomically(output/f"{key}.csv",dest/f"{key}.csv")
-        for key in ("audit.json","resource_summary.json","archive-manifest.json","complete_panels_sensitivity.json"):
-            copy_atomically(output/key,dest/key)
-        for key in ("manifest.json","plan.json","commands.jsonl"):
-            copy_atomically(root/key,dest/key)
-        copy_atomically(output/"REPORT-PHASE2-B-ATTEMPT2.md",args.repository/"REPORT-PHASE2-B-ATTEMPT2.md")
-        copy_atomically(output/"SCIENTIFIC-NOTE.md",args.repository/"notes/phase2/b/attempt2/SCIENTIFIC-NOTE.md")
+        publication = {"repository":str(args.repository),"status":"published"}
+        try:
+            publish(output,root,args.repository)
+        except OSError as error:
+            if error.errno not in (errno.EDQUOT,errno.ENOSPC):
+                raise
+            publication.update(status="repository quota blocked export",error=str(error))
+            print(f"Repository storage is full. Complete results remain in {output}",flush=True)
+        write_json(output/"publication-status.json",publication)
     print(f"Published Attempt 2 outcomes for {len(runs)} trained runs and {audit['checkpoint_count']} indexed packets",flush=True)
 
 
