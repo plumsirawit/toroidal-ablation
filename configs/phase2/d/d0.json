@@ -1,0 +1,33 @@
+{
+  "stage": "D0",
+  "geometries": ["R3", "T3", "Q3"],
+  "seed_entropy": 24121140,
+  "seeds": 3,
+  "seed_derivation": "SeedSequence(24121140).spawn(4): children 0-2 are training seeds, child 3 is the shared evaluation stream. Each training child spawns (init, data, time, corruption, generation).",
+  "steps": 10000,
+  "diagnostic_steps": 20000,
+  "batch_size": 256,
+  "learning_rate": 0.001,
+  "adam_betas": [0.9, 0.999],
+  "adam_eps": 1e-8,
+  "weight_decay": 0.0,
+  "width": 128,
+  "blocks": 4,
+  "milestones": [0, 1000, 3000, 5000, 10000, 20000],
+  "log_every": 500,
+  "evaluation_bank": 20000,
+  "bandwidth_reference": 4000,
+  "nfe": [128, 256, 512],
+  "precision": "FP32 network training with AMP and TF32 disabled; kernels, targets and group states in FP64",
+  "moment_features": "unit-scale invariant features: R coordinates, torus (cos 2 pi v, sin 2 pi v), quaternion components; means and upper-triangular second moments",
+  "mmd": "unbiased MMD^2 in network invariant features, average of Gaussian RBF kernels exp(-d^2/(2h^2)) with h = median pairwise distance of 4,000 data-law reference samples times {0.5, 1, 2}",
+  "gate": {
+    "oracle_nfe": [256, 512],
+    "oracle_moment_floor": 0.02,
+    "oracle_mmd2_max": 0.01,
+    "learned_score_improvement_min": 0.25,
+    "learned_mmd2_max": 0.05,
+    "learned_nfe": 256,
+    "learned_seeds_required": 2
+  }
+}

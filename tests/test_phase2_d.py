@@ -387,5 +387,33 @@ class Reverse(unittest.TestCase):
             self.assertTrue(ok, f"{name} reverse mean={mean}")
 
 
+class Replay(unittest.TestCase):
+    def test_exact_resume_cpu_and_cuda(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from toroidal.phase2.d import d0
+        config = {**json.loads(d0.CONFIG.read_text()), "evaluation_bank": 512, "bandwidth_reference": 256}
+        devices = ["cpu"] + (["cuda"] if torch.cuda.is_available() else [])
+        quiet = lambda *args: None
+        for device in devices:
+            for geometry in ("T3", "Q3"):
+                with tempfile.TemporaryDirectory() as folder:
+                    root = Path(folder)
+                    straight, _, _ = d0.train(root / "a", config, geometry, 1, device, steps=40,
+                                              milestones=[0, 20, 40], log=quiet)
+                    d0.train(root / "b", config, geometry, 1, device, steps=20, milestones=[0, 20], log=quiet)
+                    resumed, _, _ = d0.train(root / "b", config, geometry, 1, device, steps=40,
+                                             milestones=[0, 20, 40], log=quiet)
+                    for a, b in zip(straight.model.state_dict().values(), resumed.model.state_dict().values()):
+                        self.assertTrue(torch.equal(a, b), f"{device} {geometry} weights differ after resume")
+                    for name in straight.generators:
+                        self.assertTrue(torch.equal(straight.generators[name].get_state(),
+                                                    resumed.generators[name].get_state()))
+                    index = [json.loads(line) for line in (root / "b/runs" / f"{geometry}-s1/index.jsonl").open()]
+                    for row in index:
+                        self.assertEqual(row["sha256"], d0.file_hash(root / "b/runs" / f"{geometry}-s1" / row["path"]))
+
+
 if __name__ == "__main__":
     unittest.main()
