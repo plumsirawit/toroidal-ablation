@@ -27,6 +27,10 @@ The master SeedSequence has entropy 24121102. Its 48 children each spawn
 the vocabulary, grouped partition and training streams. An independent
 stream supplies training-only probe selections. The freeze records any
 advances made to resolve seed or fingerprint duplication.
+The resolved 48 panels needed zero advances. Per-panel sizes range from
+10,155 to 10,156 train, 2,733 to 2,734 validation and 2,735 to 2,737 test
+pairs. The [panel table](../../../../results/phase2/b/attempt2/panels.csv)
+contains the seeds, split sizes and fingerprints.
 
 The grouped split uses the original shuffled coverage algorithm extended
 to all three tasks. Reversal-equivalent ordered pairs stay together.
@@ -56,6 +60,16 @@ changes neither the number of updates nor the optimization procedure.
 The scheduler completes all 12 task/arm combinations for a panel tranche
 before starting the next. It rotates the task/arm execution order across
 tranches to spread shared-host timing effects.
+
+The [four-stream pilot](../../../../results/phase2/b/attempt2/pilot-four.json)
+and [eight-stream pilot](../../../../results/phase2/b/attempt2/pilot-eight.json)
+each covered 96 independent 1,200-update trajectories across the same
+eight pilot panels. Summed update throughput was 1,222 and 1,205 updates
+per second, respectively. Peak reserved CUDA memory was 2,128 and 2,146
+MiB. The freeze uses four streams. The controller runs on willbanks through
+the user service `toroidal-phase2b-attempt2-spongn`.
+The training revision is `d662cda` and the freeze identity starts with
+`6b6426cc9ce7`.
 
 ## Replay and artifacts
 
@@ -106,3 +120,10 @@ The source fingerprints, resolved seeds and exact freeze command are in
 `manifest.json`. The script records the train and evaluation commands in
 `commands.jsonl`. The portable checkpoint index is
 `analysis/checkpoint-index.csv` after evaluation is unlocked.
+
+The four-stream freeze command uses
+`--device cuda --mode graph --group-size 4 --graph-steps 10` and
+`--pilot-report results/phase2/b/attempt2/pilot-four.json`.
+Use a fresh root when reproducing the freeze. The complete archive also
+includes the class-count table, measured utilization logs and planned
+earliest-validation-selection criteria.
