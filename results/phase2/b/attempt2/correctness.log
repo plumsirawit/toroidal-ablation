@@ -1,0 +1,199 @@
+Matplotlib is building the font cache; this may take a moment.
+test_adam_trajectory_and_adamw_negative_control (test_attempt2.Attempt2Tests.test_adam_trajectory_and_adamw_negative_control) ... FP64 Adam over 24 steps, atol=rtol=2e-9, max absolute error 1.919e-15
+AdamW negative control, representative error 9e-05
+ok
+test_fp32_cuda_eager_and_graph (test_attempt2.Attempt2Tests.test_fp32_cuda_eager_and_graph) ... FP32 CUDA logit quotient check atol=rtol=5e-5, max 8.047e-07; graph equivalence atol=rtol=3e-6, max 0
+ok
+test_fp32_cuda_independent_streams (test_attempt2.Attempt2Tests.test_fp32_cuda_independent_streams) ... FP32 independent CUDA streams atol=rtol=3e-6, max 0
+ok
+test_one_circle_representation (test_attempt2.Attempt2Tests.test_one_circle_representation) ... One-circle reference, accuracy 9409/9409, loss 1.56e-09, margin quantiles [20.971737622881847, 20.971737622881847, 20.971737622883666, 20.971737622883666, 20.971737622885485]
+ok
+test_quotient_invariance_cpu_double (test_attempt2.Attempt2Tests.test_quotient_invariance_cpu_double) ... FP64 quotient checks, atol=rtol=2e-10, max absolute error 1.596e-15
+ok
+test_resume_adam_checkpoint_cpu (test_attempt2.Attempt2Tests.test_resume_adam_checkpoint_cpu) ... Checkpoint restart reproduced weights, Adam moments, and metrics exactly on cpu
+ok
+test_resume_adam_checkpoint_cuda (test_attempt2.Attempt2Tests.test_resume_adam_checkpoint_cuda) ... Checkpoint restart reproduced weights, Adam moments, and metrics exactly on cuda
+ok
+test_split_plan_and_uniform_stream (test_attempt2.Attempt2Tests.test_split_plan_and_uniform_stream) ... ok
+test_weighted_metrics_selection_and_restart (test_attempt2.Attempt2Tests.test_weighted_metrics_selection_and_restart) ... ok
+test_conditional_gradient (test_attempt3.Attempt3Tests.test_conditional_gradient) ... Conditional formula, joint marginalization and finite differences maximum 3.935e-10
+ok
+test_cpu_resume (test_attempt3.Attempt3Tests.test_cpu_resume) ... F04-modular-s52 step=0 wall=0.03s
+F04-modular-s52 step=4 wall=0.08s
+F04-modular-s52 step=8 wall=0.13s
+F04-modular-s52 step=12 wall=0.19s
+F04-modular-s52 step=0 wall=0.03s
+F04-modular-s52 step=4 wall=0.08s
+F04-modular-s52 step=8 wall=0.17s
+F04-modular-s52 step=12 wall=0.23s
+S00-modular-s52 step=0 wall=0.03s
+S00-modular-s52 step=4 wall=0.10s
+S00-modular-s52 step=8 wall=0.19s
+S00-modular-s52 step=12 wall=0.28s
+S00-modular-s52 step=0 wall=0.03s
+S00-modular-s52 step=4 wall=0.11s
+S00-modular-s52 step=8 wall=0.24s
+S00-modular-s52 step=12 wall=0.32s
+cpu eager checkpoint/replay exactly matched weights, moments and MAP metrics
+ok
+test_cuda_reference_graph_and_resume (test_attempt3.Attempt3Tests.test_cuda_reference_graph_and_resume) ... CUDA sampled degrees exact, graph/eager tolerance 3e-5, maximum 0
+F04-modular-s52 step=0 wall=0.03s
+F04-modular-s52 step=4 wall=0.11s
+F04-modular-s52 step=8 wall=0.20s
+F04-modular-s52 step=12 wall=0.28s
+F04-modular-s52 step=0 wall=0.02s
+F04-modular-s52 step=4 wall=0.11s
+F04-modular-s52 step=8 wall=0.23s
+F04-modular-s52 step=12 wall=0.32s
+S00-modular-s52 step=0 wall=0.03s
+S00-modular-s52 step=4 wall=0.58s
+S00-modular-s52 step=8 wall=2.00s
+S00-modular-s52 step=12 wall=2.05s
+S00-modular-s52 step=0 wall=0.02s
+S00-modular-s52 step=4 wall=0.58s
+S00-modular-s52 step=8 wall=1.20s
+S00-modular-s52 step=12 wall=2.14s
+cuda graph checkpoint/replay exactly matched weights, moments and MAP metrics
+ok
+test_fixed_independent_stream_reference (test_attempt3.Attempt3Tests.test_fixed_independent_stream_reference) ... CUDA fixed streams/eager agreement maximum gradient norm error 0
+ok
+test_invariant_adam_trajectory (test_attempt3.Attempt3Tests.test_invariant_adam_trajectory) ... Shifted FP64 backbone/degree Adam trajectory tolerance 3e-9, maximum 1.41e-12
+ok
+test_original_backbones_and_exact_harmonic (test_attempt3.Attempt3Tests.test_original_backbones_and_exact_harmonic) ... ok
+test_plan_sampling_schedule_and_split (test_attempt3.Attempt3Tests.test_plan_sampling_schedule_and_split) ... ok
+test_quotient_and_degree (test_attempt3.Attempt3Tests.test_quotient_and_degree) ... Degree lift / loss / gradients torch.float64, tolerance 3e-10, maximum 3.473e-13
+Degree lift / loss / gradients torch.float32, tolerance 0.002, maximum 0.0001264
+ok
+test_quotient_and_gradients (test_experiment.ExperimentTests.test_quotient_and_gradients) ... ok
+test_short_training_is_reproducible (test_experiment.ExperimentTests.test_short_training_is_reproducible) ... ok
+test_split_is_reproducible_complete_and_disjoint (test_experiment.ExperimentTests.test_split_is_reproducible_complete_and_disjoint) ... ok
+test_cpu_resume (test_phase2_b.BranchBTests.test_cpu_resume) ... B-nc-R3-w128-s1103 step=0 wall=0.08s
+B-nc-R3-w128-s1103 step=120 wall=0.97s
+B-nc-R3-w128-s1103 step=240 wall=1.87s
+B-nc-R3-w128-s1103 step=0 wall=0.07s
+B-nc-R3-w128-s1103 step=120 wall=0.96s
+B-nc-R3-w128-s1103 step=240 wall=1.90s
+B-nc-H3-w128-s1103 step=0 wall=0.09s
+B-nc-H3-w128-s1103 step=120 wall=1.37s
+B-nc-H3-w128-s1103 step=240 wall=2.65s
+B-nc-H3-w128-s1103 step=0 wall=0.09s
+B-nc-H3-w128-s1103 step=120 wall=1.36s
+B-nc-H3-w128-s1103 step=240 wall=2.66s
+cpu eager 120/240-step resume reproduced weights, moments and validation exactly.
+ok
+test_cuda_graph_independent_trajectories_and_resume (test_phase2_b.BranchBTests.test_cuda_graph_independent_trajectories_and_resume) ... R3 CUDA 360-step two-stream vs eager largest discrepancy 0
+H5 CUDA 360-step two-stream vs eager largest discrepancy 0
+B-nc-R3-w128-s1103 step=0 wall=0.29s
+B-nc-R3-w128-s1103 step=120 wall=0.98s
+B-nc-R3-w128-s1103 step=240 wall=1.17s
+B-nc-R3-w128-s1103 step=0 wall=0.08s
+B-nc-R3-w128-s1103 step=120 wall=0.74s
+B-nc-R3-w128-s1103 step=240 wall=1.45s
+B-nc-H3-w128-s1103 step=0 wall=0.11s
+B-nc-H3-w128-s1103 step=120 wall=0.94s
+B-nc-H3-w128-s1103 step=240 wall=1.19s
+B-nc-H3-w128-s1103 step=0 wall=0.11s
+B-nc-H3-w128-s1103 step=120 wall=0.94s
+B-nc-H3-w128-s1103 step=240 wall=1.80s
+cuda graph 120/240-step resume reproduced weights, moments and validation exactly.
+ok
+test_full_abelian_adam_and_unused_rows (test_phase2_b.BranchBTests.test_full_abelian_adam_and_unused_rows) ... 30 FP64 zero-bracket full-network updates matched dense Adam within atol=2e-14, rtol=2e-13.
+ok
+test_group_identities_and_matrices (test_phase2_b.BranchBTests.test_group_identities_and_matrices) ... R3 FP64 maximum associativity error 8.88e-16
+H3 FP64 maximum associativity error 8.88e-16
+R5 FP64 maximum associativity error 8.88e-16
+H3xR2 FP64 maximum associativity error 8.88e-16
+H5 FP64 maximum associativity error 1.78e-15
+ok
+test_left_gradient_ad_and_finite_difference (test_phase2_b.BranchBTests.test_left_gradient_ad_and_finite_difference) ... R3 FP64 centered directional gradient discrepancy 1.29e-10
+H3 FP64 centered directional gradient discrepancy 8.79e-11
+R5 FP64 centered directional gradient discrepancy 5.04e-11
+H3xR2 FP64 centered directional gradient discrepancy 1.84e-10
+H5 FP64 centered directional gradient discrepancy 1.19e-10
+ok
+test_memorization_and_fit_label_isolation (test_phase2_b.BranchBTests.test_memorization_and_fit_label_isolation) ... All ten task/group variants memorized the same 12 train-only pairs.
+ok
+test_split_plan_and_oracles (test_phase2_b.BranchBTests.test_split_plan_and_oracles) ... Exact categorical oracles checked over all 15,625 pairs for five task/group pairings.
+ok
+test_width_preserving_horizon_continuation (test_phase2_b.BranchBTests.test_width_preserving_horizon_continuation) ... B-add-H3-w128-s1103 step=0 wall=0.06s
+B-add-H3-w128-s1103 step=120 wall=0.91s
+B-add-H3-w128-s1103 step=240 wall=1.78s
+B-add-H3-w128-s1103 step=0 wall=0.06s
+B-add-H3-w128-s1103 step=120 wall=0.90s
+B-add-H3-w128-s1103 step=240 wall=1.75s
+Width-preserving continuation reproduced the longer trajectory exactly.
+ok
+test_cpu_replay (test_phase2_b_attempt2.BranchBAttempt2Tests.test_cpu_replay) ... p001-B-nc-B00 step=0 wall=0.03s
+p001-B-nc-B00 step=120 wall=0.53s
+p001-B-nc-B00 step=240 wall=1.02s
+p001-B-nc-B00 step=0 wall=0.02s
+p001-B-nc-B00 step=120 wall=0.51s
+p001-B-nc-B00 step=240 wall=1.02s
+p001-B-nc-B10 step=0 wall=0.03s
+p001-B-nc-B10 step=120 wall=0.67s
+p001-B-nc-B10 step=240 wall=1.33s
+p001-B-nc-B10 step=0 wall=0.02s
+p001-B-nc-B10 step=120 wall=0.66s
+p001-B-nc-B10 step=240 wall=1.33s
+p001-B-nc-B01 step=0 wall=0.02s
+p001-B-nc-B01 step=120 wall=0.56s
+p001-B-nc-B01 step=240 wall=1.09s
+p001-B-nc-B01 step=0 wall=0.02s
+p001-B-nc-B01 step=120 wall=0.55s
+p001-B-nc-B01 step=240 wall=1.00s
+p001-B-nc-B11 step=0 wall=0.02s
+p001-B-nc-B11 step=120 wall=0.64s
+p001-B-nc-B11 step=240 wall=1.43s
+p001-B-nc-B11 step=0 wall=0.03s
+p001-B-nc-B11 step=120 wall=0.85s
+p001-B-nc-B11 step=240 wall=1.71s
+Four cpu resumes matched weights, all Adam state, scientific curve values and best selection bitwise.
+ok
+test_cuda_streams_and_replay (test_phase2_b_attempt2.BranchBAttempt2Tests.test_cuda_streams_and_replay) ... B00 340-step concurrent CUDA/eager weight, moment and loss/norm discrepancy 0.
+B10 340-step concurrent CUDA/eager weight, moment and loss/norm discrepancy 0.
+B01 340-step concurrent CUDA/eager weight, moment and loss/norm discrepancy 0.
+B11 340-step concurrent CUDA/eager weight, moment and loss/norm discrepancy 0.
+p001-B-nc-B00 step=0 wall=0.13s
+p001-B-nc-B00 step=120 wall=0.84s
+p001-B-nc-B00 step=240 wall=0.99s
+p001-B-nc-B00 step=0 wall=0.03s
+p001-B-nc-B00 step=120 wall=0.71s
+p001-B-nc-B00 step=240 wall=1.10s
+p001-B-nc-B10 step=0 wall=0.02s
+p001-B-nc-B10 step=120 wall=0.49s
+p001-B-nc-B10 step=240 wall=0.63s
+p001-B-nc-B10 step=0 wall=0.02s
+p001-B-nc-B10 step=120 wall=0.46s
+p001-B-nc-B10 step=240 wall=0.92s
+p001-B-nc-B01 step=0 wall=0.02s
+p001-B-nc-B01 step=120 wall=0.39s
+p001-B-nc-B01 step=240 wall=0.53s
+p001-B-nc-B01 step=0 wall=0.03s
+p001-B-nc-B01 step=120 wall=0.40s
+p001-B-nc-B01 step=240 wall=0.79s
+p001-B-nc-B11 step=0 wall=0.02s
+p001-B-nc-B11 step=120 wall=0.46s
+p001-B-nc-B11 step=240 wall=0.60s
+p001-B-nc-B11 step=0 wall=0.02s
+p001-B-nc-B11 step=120 wall=0.48s
+p001-B-nc-B11 step=240 wall=1.01s
+Four cuda resumes matched weights, all Adam state, scientific curve values and best selection bitwise.
+ok
+test_degenerate_dense_adam (test_phase2_b_attempt2.BranchBAttempt2Tests.test_degenerate_dense_adam) ... All 30 abelian updates, unused-row decay and bias-corrected moments matched dense Adam.
+ok
+test_exact_factor_routing_and_historical_regression (test_phase2_b_attempt2.BranchBAttempt2Tests.test_exact_factor_routing_and_historical_regression) ... B00/B11 match historical trajectories. All four arms matched independent references including B01 perturbation AD.
+ok
+test_factorial_statistics_and_censoring (test_phase2_b_attempt2.BranchBAttempt2Tests.test_factorial_statistics_and_censoring) ... ok
+test_left_gradient_additive_factors (test_phase2_b_attempt2.BranchBAttempt2Tests.test_left_gradient_additive_factors) ... FP64 left-gradient directional discrepancy 5.39e-12
+ok
+test_nonfinite_update_is_recorded (test_phase2_b_attempt2.BranchBAttempt2Tests.test_nonfinite_update_is_recorded) ... p001-B-add-B01 step=0 wall=0.02s
+ok
+test_oracles (test_phase2_b_attempt2.BranchBAttempt2Tests.test_oracles) ... All three deterministic known-coordinate oracles were exact on 15,625 ordered pairs.
+ok
+test_panel_generation_and_targets (test_phase2_b_attempt2.BranchBAttempt2Tests.test_panel_generation_and_targets) ... Verified all 48 exact SeedSequence triples, fresh grouped partitions, all 576 cells and label identities.
+ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 81.948s
+
+OK

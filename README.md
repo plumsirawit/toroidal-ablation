@@ -195,3 +195,13 @@ the contractible Lie group study. Its dedicated entry point is
 The [implementation record](notes/phase2/b/IMPLEMENTATION.md) covers
 correctness, execution and archive retrieval. See the
 [Branch B report](REPORT-PHASE2-B.md) for status and results.
+
+### Branch B Attempt 2
+
+[PHASE2B_ATTEMPT2.md](PHASE2B_ATTEMPT2.md) specifies the four-arm study
+of forward algebra and embedding optimization on independent paired panels.
+Use `python -m toroidal.phase2.b.attempt2` for the follow-up. The
+[implementation record](notes/phase2/b/attempt2/IMPLEMENTATION.md) covers
+the validation-only pilots, replay, and checkpoint archive. The
+[Attempt 2 report](REPORT-PHASE2-B-ATTEMPT2.md) records the study status
+and results.
