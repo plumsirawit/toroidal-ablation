@@ -205,3 +205,16 @@ Use `python -m toroidal.phase2.b.attempt2` for the follow-up. The
 the validation-only pilots, replay, and checkpoint archive. The
 [Attempt 2 report](REPORT-PHASE2-B-ATTEMPT2.md) records the study status
 and results.
+
+## Phase II Branch D
+
+[PHASE2_BRANCH_D.md](PHASE2_BRANCH_D.md) specifies the Lie-group latent
+diffusion study. Its entry point is `python -m toroidal.phase2.d`, which
+provides the D0 commands (`d0-oracle`, `d0-train`, `d0-report`) and the D1
+commands (`d1-evaluator`, `d1-pilot`, `d1-freeze`, `d1-run`, `d1-audit`,
+`d1-evaluate`, `d1-control`, `d1-tables`). The
+[implementation record](notes/phase2/d/IMPLEMENTATION.md) covers the
+kernels, determinism and storage. The [Branch D report](REPORT-PHASE2-D.md)
+has the D0 gate and the D1 results, and the
+[scientific note](notes/phase2/d/SCIENTIFIC-NOTE.md) gives the
+interpretation. D2 and D3 are not authorized.

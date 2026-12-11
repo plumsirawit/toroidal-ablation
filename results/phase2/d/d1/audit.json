@@ -1,0 +1,650 @@
+{
+  "freeze_id": "e571f7e80c13e10d494e917a701afa4f0a26fa413486c105e047a796da0ee5fb",
+  "runs": 80,
+  "complete": 80,
+  "problems": [],
+  "passed": true,
+  "utc": "2026-12-11T20:27:50.707139+00:00",
+  "rows": [
+    {
+      "id": "mnist-E12-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M04-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M08-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-T12-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-Q12-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-E12-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M04-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M08-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-T12-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-Q12-s0",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-E12-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M04-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M08-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-T12-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-Q12-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-E12-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M04-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M08-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-T12-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-Q12-s1",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-E12-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M04-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M08-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-T12-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-Q12-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-E12-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M04-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M08-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-T12-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-Q12-s2",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-E12-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M04-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M08-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-T12-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-Q12-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-E12-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M04-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M08-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-T12-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-Q12-s3",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-E12-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M04-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M08-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-T12-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-Q12-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-E12-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M04-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M08-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-T12-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-Q12-s4",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-E12-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M04-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M08-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-T12-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-Q12-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-E12-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M04-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M08-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-T12-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-Q12-s5",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-E12-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M04-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M08-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-T12-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-Q12-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-E12-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M04-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M08-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-T12-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-Q12-s6",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-E12-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M04-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-M08-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-T12-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "mnist-Q12-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-E12-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M04-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-M08-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-T12-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    },
+    {
+      "id": "fashion-mnist-Q12-s7",
+      "stage": "complete",
+      "failures": 0,
+      "missing": [],
+      "hash_mismatches": [],
+      "packets": 15
+    }
+  ]
+}

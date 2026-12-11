@@ -173,3 +173,30 @@ every cache at `/tmp` and caps CPU math threads, because the host is shared.
 All bulky artifacts (packets, banks, logs) are under
 `/tmp/toroidal-ablation-spongn/phase2d/`. Only compact tables are committed
 to Git.
+
+## D1 evaluation and archives
+
+`d1_eval.py` holds everything that runs after training, and none of it is a
+training source, so editing it does not invalidate the freeze. It covers:
+- the audit, which checks statuses, packet SHA-256s and indexes;
+- the gated test unlock;
+- held-out evaluation per run;
+- paired contrasts;
+- the validation-only controls;
+- compact tables.
+
+`Dataset.unlock_test` refuses unless `audit.json` reports `passed: true`.
+
+The saved sample grids (`evaluation/*-grid.pt`) hold uint8 images in
+[0, 255]. `d1_figures.py` rescales them before plotting.
+
+Evaluator feature standardization floors the SD at 10⁻³. Two MNIST units
+that are near-dead on training images are therefore unbounded on
+off-manifold images. This inflates the prior-only KID (see the report) but
+does not affect the primary generated-sample KID, because the diagonal terms
+are excluded. A future evaluator should drop or report dimensions whose
+training SD is floored, decided before the freeze.
+
+Milestone archives are tarballs, each with a `.sha256` file, under
+`/tmp/toroidal-ablation-spongn/archives/`. The owner copies them off-host
+with `scp 'ribeiro:/tmp/toroidal-ablation-spongn/archives/<name>*' .`.

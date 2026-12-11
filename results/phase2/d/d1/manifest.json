@@ -1,0 +1,1418 @@
+{
+  "stage": "D1",
+  "config": {
+    "stage": "D1",
+    "datasets": [
+      "mnist",
+      "fashion-mnist"
+    ],
+    "geometries": [
+      "E12",
+      "M04",
+      "M08",
+      "T12",
+      "Q12"
+    ],
+    "q12_status": "eligible: D0 SU(2) factor passed (REPORT-PHASE2-D.md); predeclared before any D1 training",
+    "seed_entropy": 24121142,
+    "seeds": 8,
+    "pilot_seed_index": 8,
+    "seed_derivation": "SeedSequence(24121142).spawn(9): children 0-7 are the paired main seeds, child 8 is the pilot. Each child spawns one child per dataset, which spawns the named streams shared by all geometries of that dataset/seed cell.",
+    "split_entropy": 24121141,
+    "autoencoder": {
+      "steps": 20000,
+      "batch_size": 128,
+      "learning_rate": 0.001,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "channels": [
+        32,
+        64
+      ],
+      "hidden": 128,
+      "head_scale": 0.1,
+      "validate_every": 1000,
+      "milestones": [
+        0,
+        1000,
+        3000,
+        5000,
+        10000,
+        20000
+      ],
+      "decoder_hidden": {
+        "E12": 128,
+        "M04": 128,
+        "M08": 128,
+        "T12": 128,
+        "Q12": 128
+      }
+    },
+    "score": {
+      "steps": 30000,
+      "batch_size": 256,
+      "learning_rate": 0.001,
+      "betas": [
+        0.9,
+        0.999
+      ],
+      "eps": 1e-08,
+      "weight_decay": 0.0,
+      "blocks": 4,
+      "width": {
+        "E12": 256,
+        "M04": 256,
+        "M08": 256,
+        "T12": 255,
+        "Q12": 256
+      },
+      "width_rule": "integer width in [128, 384] nearest the E12 width-256 parameter count, ties to the lower width, tolerance 2%",
+      "milestones": [
+        0,
+        1000,
+        3000,
+        5000,
+        10000,
+        20000,
+        30000
+      ],
+      "log_every": 1000,
+      "kid_milestones": [
+        5000,
+        10000,
+        20000,
+        30000
+      ]
+    },
+    "euclidean_standardization": {
+      "statistics": "training codes only, population SD",
+      "sd_floor": 0.001
+    },
+    "prior_gates": {
+      "compact_total_tv_max": 0.001,
+      "ou_conditional_kl_per_dimension_max": 0.001
+    },
+    "validation_kid": {
+      "generated": 1024,
+      "nfe": 128,
+      "blocks": 4,
+      "block_size": 256
+    },
+    "test_kid": {
+      "generated_per_replicate": 5000,
+      "replicates": 2,
+      "nfe": 128,
+      "blocks": 10,
+      "block_size": 500
+    },
+    "kid_kernel": "(1 + a.b/128)^3 on frozen classifier features standardized by training-feature mean and SD (floor 1e-3); unbiased, diagonal excluded, negative estimates kept",
+    "evaluator": {
+      "steps": 10000,
+      "extension_steps": 20000,
+      "batch_size": 128,
+      "learning_rate": 0.001,
+      "validate_every": 500,
+      "gates": {
+        "mnist": 0.97,
+        "fashion-mnist": 0.85
+      }
+    },
+    "practical_threshold_kid": 0.005,
+    "contrast_family": "KID(E12) - KID(candidate) for M04, M08, T12, Q12 on each dataset: 8 contrasts",
+    "capacity_diagnostic_trigger_psnr_db": {
+      "mnist": 20.0,
+      "fashion-mnist": 17.0
+    },
+    "pilot": {
+      "autoencoder_steps": 500,
+      "score_steps": 1000,
+      "generation_samples": 256,
+      "nfe": 128
+    },
+    "budget_accelerator_hours": 72,
+    "precision": "FP32 networks, AMP and TF32 disabled; kernels, targets and group states in FP64"
+  },
+  "config_hash": "389d0e1b8c821a255ec1d9206cd68edf7bed6043ef1a7fbce78fbead93b78ad8",
+  "plan": [
+    {
+      "dataset": "mnist",
+      "geometry": "E12",
+      "seed": 0,
+      "id": "mnist-E12-s0"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M04",
+      "seed": 0,
+      "id": "mnist-M04-s0"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M08",
+      "seed": 0,
+      "id": "mnist-M08-s0"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "T12",
+      "seed": 0,
+      "id": "mnist-T12-s0"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "Q12",
+      "seed": 0,
+      "id": "mnist-Q12-s0"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "E12",
+      "seed": 0,
+      "id": "fashion-mnist-E12-s0"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M04",
+      "seed": 0,
+      "id": "fashion-mnist-M04-s0"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M08",
+      "seed": 0,
+      "id": "fashion-mnist-M08-s0"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "T12",
+      "seed": 0,
+      "id": "fashion-mnist-T12-s0"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "Q12",
+      "seed": 0,
+      "id": "fashion-mnist-Q12-s0"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "E12",
+      "seed": 1,
+      "id": "mnist-E12-s1"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M04",
+      "seed": 1,
+      "id": "mnist-M04-s1"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M08",
+      "seed": 1,
+      "id": "mnist-M08-s1"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "T12",
+      "seed": 1,
+      "id": "mnist-T12-s1"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "Q12",
+      "seed": 1,
+      "id": "mnist-Q12-s1"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "E12",
+      "seed": 1,
+      "id": "fashion-mnist-E12-s1"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M04",
+      "seed": 1,
+      "id": "fashion-mnist-M04-s1"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M08",
+      "seed": 1,
+      "id": "fashion-mnist-M08-s1"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "T12",
+      "seed": 1,
+      "id": "fashion-mnist-T12-s1"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "Q12",
+      "seed": 1,
+      "id": "fashion-mnist-Q12-s1"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "E12",
+      "seed": 2,
+      "id": "mnist-E12-s2"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M04",
+      "seed": 2,
+      "id": "mnist-M04-s2"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M08",
+      "seed": 2,
+      "id": "mnist-M08-s2"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "T12",
+      "seed": 2,
+      "id": "mnist-T12-s2"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "Q12",
+      "seed": 2,
+      "id": "mnist-Q12-s2"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "E12",
+      "seed": 2,
+      "id": "fashion-mnist-E12-s2"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M04",
+      "seed": 2,
+      "id": "fashion-mnist-M04-s2"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M08",
+      "seed": 2,
+      "id": "fashion-mnist-M08-s2"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "T12",
+      "seed": 2,
+      "id": "fashion-mnist-T12-s2"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "Q12",
+      "seed": 2,
+      "id": "fashion-mnist-Q12-s2"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "E12",
+      "seed": 3,
+      "id": "mnist-E12-s3"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M04",
+      "seed": 3,
+      "id": "mnist-M04-s3"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M08",
+      "seed": 3,
+      "id": "mnist-M08-s3"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "T12",
+      "seed": 3,
+      "id": "mnist-T12-s3"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "Q12",
+      "seed": 3,
+      "id": "mnist-Q12-s3"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "E12",
+      "seed": 3,
+      "id": "fashion-mnist-E12-s3"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M04",
+      "seed": 3,
+      "id": "fashion-mnist-M04-s3"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M08",
+      "seed": 3,
+      "id": "fashion-mnist-M08-s3"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "T12",
+      "seed": 3,
+      "id": "fashion-mnist-T12-s3"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "Q12",
+      "seed": 3,
+      "id": "fashion-mnist-Q12-s3"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "E12",
+      "seed": 4,
+      "id": "mnist-E12-s4"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M04",
+      "seed": 4,
+      "id": "mnist-M04-s4"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M08",
+      "seed": 4,
+      "id": "mnist-M08-s4"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "T12",
+      "seed": 4,
+      "id": "mnist-T12-s4"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "Q12",
+      "seed": 4,
+      "id": "mnist-Q12-s4"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "E12",
+      "seed": 4,
+      "id": "fashion-mnist-E12-s4"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M04",
+      "seed": 4,
+      "id": "fashion-mnist-M04-s4"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M08",
+      "seed": 4,
+      "id": "fashion-mnist-M08-s4"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "T12",
+      "seed": 4,
+      "id": "fashion-mnist-T12-s4"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "Q12",
+      "seed": 4,
+      "id": "fashion-mnist-Q12-s4"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "E12",
+      "seed": 5,
+      "id": "mnist-E12-s5"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M04",
+      "seed": 5,
+      "id": "mnist-M04-s5"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M08",
+      "seed": 5,
+      "id": "mnist-M08-s5"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "T12",
+      "seed": 5,
+      "id": "mnist-T12-s5"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "Q12",
+      "seed": 5,
+      "id": "mnist-Q12-s5"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "E12",
+      "seed": 5,
+      "id": "fashion-mnist-E12-s5"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M04",
+      "seed": 5,
+      "id": "fashion-mnist-M04-s5"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M08",
+      "seed": 5,
+      "id": "fashion-mnist-M08-s5"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "T12",
+      "seed": 5,
+      "id": "fashion-mnist-T12-s5"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "Q12",
+      "seed": 5,
+      "id": "fashion-mnist-Q12-s5"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "E12",
+      "seed": 6,
+      "id": "mnist-E12-s6"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M04",
+      "seed": 6,
+      "id": "mnist-M04-s6"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M08",
+      "seed": 6,
+      "id": "mnist-M08-s6"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "T12",
+      "seed": 6,
+      "id": "mnist-T12-s6"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "Q12",
+      "seed": 6,
+      "id": "mnist-Q12-s6"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "E12",
+      "seed": 6,
+      "id": "fashion-mnist-E12-s6"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M04",
+      "seed": 6,
+      "id": "fashion-mnist-M04-s6"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M08",
+      "seed": 6,
+      "id": "fashion-mnist-M08-s6"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "T12",
+      "seed": 6,
+      "id": "fashion-mnist-T12-s6"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "Q12",
+      "seed": 6,
+      "id": "fashion-mnist-Q12-s6"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "E12",
+      "seed": 7,
+      "id": "mnist-E12-s7"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M04",
+      "seed": 7,
+      "id": "mnist-M04-s7"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "M08",
+      "seed": 7,
+      "id": "mnist-M08-s7"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "T12",
+      "seed": 7,
+      "id": "mnist-T12-s7"
+    },
+    {
+      "dataset": "mnist",
+      "geometry": "Q12",
+      "seed": 7,
+      "id": "mnist-Q12-s7"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "E12",
+      "seed": 7,
+      "id": "fashion-mnist-E12-s7"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M04",
+      "seed": 7,
+      "id": "fashion-mnist-M04-s7"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "M08",
+      "seed": 7,
+      "id": "fashion-mnist-M08-s7"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "T12",
+      "seed": 7,
+      "id": "fashion-mnist-T12-s7"
+    },
+    {
+      "dataset": "fashion-mnist",
+      "geometry": "Q12",
+      "seed": 7,
+      "id": "fashion-mnist-Q12-s7"
+    }
+  ],
+  "plan_hash": "f1cd28806ba80fa6f5196193a765c059c39e09b4f7752a1dfe4d90a1c439a20d",
+  "stream_seeds": {
+    "s0-mnist": {
+      "ae_init": 1986367138756281535,
+      "ae_batches": 12449849856963247325,
+      "score_init": 2500907157593846269,
+      "score_batches": 7047000459033090653,
+      "time": 11566946464086423253,
+      "corruption": 3073886104175813453,
+      "validation_bank": 11273633222813095899,
+      "validation_generation": 1543691229470154018,
+      "test_generation": 18051815615086011139
+    },
+    "s0-fashion-mnist": {
+      "ae_init": 3079251971115165167,
+      "ae_batches": 15714300290106892825,
+      "score_init": 18428221941671728936,
+      "score_batches": 7717041823881803651,
+      "time": 12503233227861402561,
+      "corruption": 2067010270964987404,
+      "validation_bank": 9221332496122482473,
+      "validation_generation": 892063332945819415,
+      "test_generation": 9714167807360673568
+    },
+    "s1-mnist": {
+      "ae_init": 13356731813782844599,
+      "ae_batches": 17996588669585141117,
+      "score_init": 5489796263177409666,
+      "score_batches": 2529300952129527944,
+      "time": 975630383490001418,
+      "corruption": 12569869169162116411,
+      "validation_bank": 13673755516635176726,
+      "validation_generation": 12120913195288977477,
+      "test_generation": 1229694375513743221
+    },
+    "s1-fashion-mnist": {
+      "ae_init": 14047190151917897325,
+      "ae_batches": 9319550298343697292,
+      "score_init": 8166288021351025235,
+      "score_batches": 1362523281648548906,
+      "time": 1809948307570353712,
+      "corruption": 2983562839118860764,
+      "validation_bank": 17666945347712528210,
+      "validation_generation": 15747575151682150864,
+      "test_generation": 5907976228293695716
+    },
+    "s2-mnist": {
+      "ae_init": 18331679430491062924,
+      "ae_batches": 11154576004326972610,
+      "score_init": 11037491555151952460,
+      "score_batches": 3146008641953912142,
+      "time": 5707979850542828225,
+      "corruption": 5246039070701358461,
+      "validation_bank": 2451508910489483063,
+      "validation_generation": 13437686678224092219,
+      "test_generation": 4771383431100831176
+    },
+    "s2-fashion-mnist": {
+      "ae_init": 14384937330250542990,
+      "ae_batches": 16167297607209130293,
+      "score_init": 9133226276192573189,
+      "score_batches": 6788864939326294426,
+      "time": 16392942191925566793,
+      "corruption": 12282317502633730978,
+      "validation_bank": 13087396701385263246,
+      "validation_generation": 18140991221270231648,
+      "test_generation": 10756705053282110749
+    },
+    "s3-mnist": {
+      "ae_init": 11620390029935278785,
+      "ae_batches": 3761201910978576593,
+      "score_init": 8274384255574424230,
+      "score_batches": 5995133499090198754,
+      "time": 7176822950713528090,
+      "corruption": 3372163279487417590,
+      "validation_bank": 9583161346148078092,
+      "validation_generation": 7889551462268593851,
+      "test_generation": 1510356857391117657
+    },
+    "s3-fashion-mnist": {
+      "ae_init": 11484535739457586018,
+      "ae_batches": 14427795282680653797,
+      "score_init": 13004558264134260335,
+      "score_batches": 4466552520126942080,
+      "time": 5840000917556770965,
+      "corruption": 7128991900069259071,
+      "validation_bank": 17319166153684758442,
+      "validation_generation": 7771608754008887040,
+      "test_generation": 14484470939228303470
+    },
+    "s4-mnist": {
+      "ae_init": 14734108907105172290,
+      "ae_batches": 17500522257816106988,
+      "score_init": 16847075795964351882,
+      "score_batches": 13434872293507843700,
+      "time": 4134105958471340261,
+      "corruption": 10184297669878159758,
+      "validation_bank": 6005668921641062252,
+      "validation_generation": 5182469092930035449,
+      "test_generation": 3503905003250044999
+    },
+    "s4-fashion-mnist": {
+      "ae_init": 6110316292664262874,
+      "ae_batches": 9377258169751971271,
+      "score_init": 13862536908178186663,
+      "score_batches": 14486544403157474217,
+      "time": 1010427226236932656,
+      "corruption": 7662307268021163883,
+      "validation_bank": 17621034715547893321,
+      "validation_generation": 17552465159895440692,
+      "test_generation": 1500275261964327009
+    },
+    "s5-mnist": {
+      "ae_init": 13848708691767309652,
+      "ae_batches": 1448937726849860344,
+      "score_init": 8033489353669275251,
+      "score_batches": 8377050492101887977,
+      "time": 9845116764941180459,
+      "corruption": 17712432716549557208,
+      "validation_bank": 4114633102158869112,
+      "validation_generation": 16872491525938676062,
+      "test_generation": 16902553301134678519
+    },
+    "s5-fashion-mnist": {
+      "ae_init": 3101386798437698223,
+      "ae_batches": 80335510773793580,
+      "score_init": 3151017108068488431,
+      "score_batches": 7731257644987379338,
+      "time": 1961973230970503825,
+      "corruption": 11278055886231204342,
+      "validation_bank": 5630704807310291011,
+      "validation_generation": 15012249750828241886,
+      "test_generation": 12193351489910255577
+    },
+    "s6-mnist": {
+      "ae_init": 5473619648913768454,
+      "ae_batches": 17222064164811731738,
+      "score_init": 11792317220688086570,
+      "score_batches": 14181294440820457090,
+      "time": 9110078121570872105,
+      "corruption": 6512737688924272838,
+      "validation_bank": 84504235251012125,
+      "validation_generation": 263557672379704604,
+      "test_generation": 15148765128824634772
+    },
+    "s6-fashion-mnist": {
+      "ae_init": 3839956662511279324,
+      "ae_batches": 10060307478285794730,
+      "score_init": 14729654948018706073,
+      "score_batches": 11375682017139119281,
+      "time": 18403787934775510602,
+      "corruption": 10808953223324377107,
+      "validation_bank": 1225293553527824668,
+      "validation_generation": 16894167399965515060,
+      "test_generation": 7421828634493494940
+    },
+    "s7-mnist": {
+      "ae_init": 10041063699647072729,
+      "ae_batches": 8005687569523357128,
+      "score_init": 9831590381824913433,
+      "score_batches": 13121321543388379678,
+      "time": 3110560285529671891,
+      "corruption": 820278888641201030,
+      "validation_bank": 16816987588817489275,
+      "validation_generation": 4727457427121111747,
+      "test_generation": 1805715549172171028
+    },
+    "s7-fashion-mnist": {
+      "ae_init": 17713269425361465776,
+      "ae_batches": 12226742502562747415,
+      "score_init": 8389482850775810617,
+      "score_batches": 8329397731472007051,
+      "time": 12410407298389270336,
+      "corruption": 14165970555306801944,
+      "validation_bank": 8271913018003875453,
+      "validation_generation": 2876479197027978374,
+      "test_generation": 16077852189314879450
+    }
+  },
+  "datasets": {
+    "mnist": {
+      "name": "mnist",
+      "source": "https://ossci-datasets.s3.amazonaws.com/mnist/",
+      "files": {
+        "train-images-idx3-ubyte.gz": {
+          "md5": "f68b3c2dcbeaaa9fbdd348bbdeb94873",
+          "sha256": "440fcabf73cc546fa21475e81ea370265605f56be210a4024d2ca8f203523609",
+          "bytes": 9912422
+        },
+        "train-labels-idx1-ubyte.gz": {
+          "md5": "d53e105ee54ea40749a09fcbcd1e9432",
+          "sha256": "3552534a0a558bbed6aed32b30c495cca23d567ec52cac8be1a0730e8010255c",
+          "bytes": 28881
+        },
+        "t10k-images-idx3-ubyte.gz": {
+          "md5": "9fb629c4189551a2d022fa330f9573f3",
+          "sha256": "8d422c7b0a1c1c79245a5bcf07fe86e33eeafee792b84584aec276f5a2dbc4e6",
+          "bytes": 1648877
+        },
+        "t10k-labels-idx1-ubyte.gz": {
+          "md5": "ec29112dd5afa0611ce80d1b7f02629c",
+          "sha256": "f7ae60f92e00ec6debd23a6088c31dbd2371eca3ffa0defaefb259924204aec6",
+          "bytes": 4542
+        }
+      },
+      "split_entropy": 24121141,
+      "sizes": {
+        "train": 55000,
+        "validation": 5000,
+        "test_subset": 5000
+      },
+      "index_sha256": {
+        "train": "8ba40690648a9126f8628a28ae43e6de918cf6ed582eac5580c4191dd845d5d5",
+        "validation": "79f2446c04d343cd122ded9d3a969990a5946fba46d1c6262759f62dca4097ea",
+        "test_subset": "66ff291d8a1cc9e2dda7aa7a974358914551e7dc6813df0548ce11f6d1b0f7ba"
+      },
+      "class_counts": {
+        "train": [
+          5429,
+          6180,
+          5462,
+          5620,
+          5355,
+          4969,
+          5425,
+          5743,
+          5364,
+          5453
+        ],
+        "validation": [
+          494,
+          562,
+          496,
+          511,
+          487,
+          452,
+          493,
+          522,
+          487,
+          496
+        ]
+      },
+      "train_images_sha256": "b1bfd35b3ca73f08626be37ad1c0e93d761a3c7adb9359f4744e57968d25bb8d",
+      "validation_images_sha256": "6f37892c2c5bd43c2339761f82fa15d64be1ccda299bb5cacb4c44de7fb3fbc2"
+    },
+    "fashion-mnist": {
+      "name": "fashion-mnist",
+      "source": "http://fashion-mnist.s3-website.eu-central-1.amazonaws.com/",
+      "files": {
+        "train-images-idx3-ubyte.gz": {
+          "md5": "8d4fb7e6c68d591d4c3dfef9ec88bf0d",
+          "sha256": "3aede38d61863908ad78613f6a32ed271626dd12800ba2636569512369268a84",
+          "bytes": 26421880
+        },
+        "train-labels-idx1-ubyte.gz": {
+          "md5": "25c81989df183df01b3e8a0aad5dffbe",
+          "sha256": "a04f17134ac03560a47e3764e11b92fc97de4d1bfaf8ba1a3aa29af54cc90845",
+          "bytes": 29515
+        },
+        "t10k-images-idx3-ubyte.gz": {
+          "md5": "bef4ecab320f06d8554ea6380940ec79",
+          "sha256": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073",
+          "bytes": 4422102
+        },
+        "t10k-labels-idx1-ubyte.gz": {
+          "md5": "bb300cfdad3c16e7a12a480ee83cd310",
+          "sha256": "67da17c76eaffca5446c3361aaab5c3cd6d1c2608764d35dfb1850b086bf8dd5",
+          "bytes": 5148
+        }
+      },
+      "split_entropy": 24121141,
+      "sizes": {
+        "train": 55000,
+        "validation": 5000,
+        "test_subset": 5000
+      },
+      "index_sha256": {
+        "train": "6b3d91df8172609b33765e5ecc6215dbe49f8b1b571649c40af2358484cb24dd",
+        "validation": "654a5fa5bc374059590b1e8cf6c42a2b28d6c74c3725b77e48fc7b32c5ce431c",
+        "test_subset": "5481422c59002f00ec36aecea309ba75058bfb45fc95e6b2577c31bbda05d7b6"
+      },
+      "class_counts": {
+        "train": [
+          5500,
+          5500,
+          5500,
+          5500,
+          5500,
+          5500,
+          5500,
+          5500,
+          5500,
+          5500
+        ],
+        "validation": [
+          500,
+          500,
+          500,
+          500,
+          500,
+          500,
+          500,
+          500,
+          500,
+          500
+        ]
+      },
+      "train_images_sha256": "f13253ba0732ca371b4a177cc4e4a042428e5d0d02ccf72005e4cc38f849cc32",
+      "validation_images_sha256": "ac6df0d30de1ffad9ec2a3050d2bf3755e47ffae9972e7bac2bd033719e2542a"
+    }
+  },
+  "evaluators": {
+    "mnist": {
+      "sha256": "cc602b5e9a48bf158991b74036a2f7b2d715676228adc4defd67994b8060d157",
+      "validation_accuracy": 0.9907999634742737,
+      "selected_step": 3500,
+      "steps": 10000,
+      "passed": true
+    },
+    "fashion-mnist": {
+      "sha256": "d38a78502f0b2f80f51e2b3fb940aa51aee6a93eafa5a0f8812d0ee0390673a7",
+      "validation_accuracy": 0.9251999855041504,
+      "selected_step": 9000,
+      "steps": 10000,
+      "passed": true
+    }
+  },
+  "architecture": {
+    "E12": {
+      "name": "E12",
+      "factors": [
+        [
+          "R",
+          12
+        ]
+      ],
+      "intrinsic_dim": 12,
+      "storage_dim": 12,
+      "feature_dim": 12,
+      "encoder_parameters": 436460,
+      "decoder_parameters": 439521,
+      "score_width": 256,
+      "score_parameters": 549132,
+      "prior_bounds": {
+        "compact_total_tv_bound": 0.0
+      }
+    },
+    "M04": {
+      "name": "M04",
+      "factors": [
+        [
+          "R",
+          8
+        ],
+        [
+          "T",
+          4
+        ]
+      ],
+      "intrinsic_dim": 12,
+      "storage_dim": 12,
+      "feature_dim": 16,
+      "encoder_parameters": 436460,
+      "decoder_parameters": 440033,
+      "score_width": 256,
+      "score_parameters": 550156,
+      "prior_bounds": {
+        "torus_tv_bound": 5.747941124262102e-05,
+        "compact_total_tv_bound": 5.747941124262102e-05
+      }
+    },
+    "M08": {
+      "name": "M08",
+      "factors": [
+        [
+          "R",
+          4
+        ],
+        [
+          "T",
+          8
+        ]
+      ],
+      "intrinsic_dim": 12,
+      "storage_dim": 12,
+      "feature_dim": 20,
+      "encoder_parameters": 436460,
+      "decoder_parameters": 440545,
+      "score_width": 256,
+      "score_parameters": 551180,
+      "prior_bounds": {
+        "torus_tv_bound": 0.00011495882248524204,
+        "compact_total_tv_bound": 0.00011495882248524204
+      }
+    },
+    "T12": {
+      "name": "T12",
+      "factors": [
+        [
+          "T",
+          12
+        ]
+      ],
+      "intrinsic_dim": 12,
+      "storage_dim": 12,
+      "feature_dim": 24,
+      "encoder_parameters": 436460,
+      "decoder_parameters": 441057,
+      "score_width": 255,
+      "score_parameters": 548007,
+      "prior_bounds": {
+        "torus_tv_bound": 0.00017243823372786306,
+        "compact_total_tv_bound": 0.00017243823372786306
+      }
+    },
+    "Q12": {
+      "name": "Q12",
+      "factors": [
+        [
+          "Q",
+          4
+        ]
+      ],
+      "intrinsic_dim": 12,
+      "storage_dim": 16,
+      "feature_dim": 16,
+      "encoder_parameters": 436460,
+      "decoder_parameters": 440033,
+      "score_width": 256,
+      "score_parameters": 550156,
+      "prior_bounds": {
+        "su2_tv_bound": 4.894437128182154e-06,
+        "compact_total_tv_bound": 4.894437128182154e-06
+      }
+    }
+  },
+  "pilot": {
+    "device": "cpu",
+    "device_reason": "The approved host's single L40S was occupied by another user's job (43.2 of 46 GB in use, no ETA); all D1 pipelines run on CPU for a consistent backend. CPU use is approved by the owner.",
+    "pilot_seed_index": 8,
+    "cells": {
+      "fashion-mnist-E12": {
+        "autoencoder_seconds": 16.47252763796132,
+        "score_seconds": 13.109120337001514,
+        "generation_seconds_256x128": 0.4170165659743361,
+        "pilot_wall_seconds": 35.654680538980756,
+        "validation_kid": 0.46996625805683145,
+        "psnr_500": 16.827052498653757,
+        "feature_outliers": {
+          "mean_norm": 5.744429542318034,
+          "max_abs": 3.3082639926970496,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 35,
+          "floored_max_abs": 0.0,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "compact_total_tv_bound": 0.0
+          },
+          "ou_kl_per_dim_train": {
+            "mean": 5.6267590525671333e-08,
+            "max": 2.932843045728272e-07
+          },
+          "ou_kl_per_dim_validation": {
+            "mean": 5.636293374811743e-08,
+            "max": 3.1424466249165335e-07
+          }
+        }
+      },
+      "fashion-mnist-M04": {
+        "autoencoder_seconds": 17.145372523984406,
+        "score_seconds": 13.60059523198288,
+        "generation_seconds_256x128": 0.39770736399805173,
+        "pilot_wall_seconds": 36.63235065701883,
+        "validation_kid": 0.474877755556683,
+        "psnr_500": 16.984188310321862,
+        "feature_outliers": {
+          "mean_norm": 5.786169041590828,
+          "max_abs": 4.56204730932442,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 35,
+          "floored_max_abs": 0.0,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "torus_tv_bound": 5.747941124262102e-05,
+            "compact_total_tv_bound": 5.747941124262102e-05
+          },
+          "ou_kl_per_dim_train": {
+            "mean": 5.626759052567123e-08,
+            "max": 2.5467845751984235e-07
+          },
+          "ou_kl_per_dim_validation": {
+            "mean": 5.6714745009119074e-08,
+            "max": 2.476831379280457e-07
+          }
+        }
+      },
+      "fashion-mnist-M08": {
+        "autoencoder_seconds": 17.47199047601316,
+        "score_seconds": 13.408919955021702,
+        "generation_seconds_256x128": 0.48449279699707404,
+        "pilot_wall_seconds": 36.74846357200295,
+        "validation_kid": 0.5357510404894219,
+        "psnr_500": 16.433621950385895,
+        "feature_outliers": {
+          "mean_norm": 5.590352589478074,
+          "max_abs": 3.646301953427193,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 35,
+          "floored_max_abs": 0.0,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "torus_tv_bound": 0.00011495882248524204,
+            "compact_total_tv_bound": 0.00011495882248524204
+          },
+          "ou_kl_per_dim_train": {
+            "mean": 5.626759052567128e-08,
+            "max": 2.0051447424748642e-07
+          },
+          "ou_kl_per_dim_validation": {
+            "mean": 5.641545935218455e-08,
+            "max": 2.055085491130588e-07
+          }
+        }
+      },
+      "fashion-mnist-Q12": {
+        "autoencoder_seconds": 15.505288873973768,
+        "score_seconds": 24.513079249009024,
+        "generation_seconds_256x128": 0.30442264600424096,
+        "pilot_wall_seconds": 53.35965824598679,
+        "validation_kid": 0.5471648663267613,
+        "psnr_500": 16.80143520560231,
+        "feature_outliers": {
+          "mean_norm": 5.619702265321642,
+          "max_abs": 3.1082856215308308,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 35,
+          "floored_max_abs": 0.0,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "su2_tv_bound": 4.894437128182154e-06,
+            "compact_total_tv_bound": 4.894437128182154e-06
+          }
+        }
+      },
+      "fashion-mnist-T12": {
+        "autoencoder_seconds": 17.70792428700952,
+        "score_seconds": 14.904213837988209,
+        "generation_seconds_256x128": 0.4263646260369569,
+        "pilot_wall_seconds": 38.481402312987484,
+        "validation_kid": 0.6592996599287426,
+        "psnr_500": 16.44036285778396,
+        "feature_outliers": {
+          "mean_norm": 5.5643605542924615,
+          "max_abs": 2.688538216501053,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 35,
+          "floored_max_abs": 0.0,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "torus_tv_bound": 0.00017243823372786306,
+            "compact_total_tv_bound": 0.00017243823372786306
+          }
+        }
+      },
+      "mnist-E12": {
+        "autoencoder_seconds": 16.69864818302449,
+        "score_seconds": 12.698361310001928,
+        "generation_seconds_256x128": 0.43229422596050426,
+        "pilot_wall_seconds": 35.41014119202737,
+        "validation_kid": 0.26808130788487594,
+        "psnr_500": 16.406902164673657,
+        "feature_outliers": {
+          "mean_norm": 6.768107797000129,
+          "max_abs": 4.569605935046191,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 36,
+          "floored_max_abs": 0.0010198769244280728,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "compact_total_tv_bound": 0.0
+          },
+          "ou_kl_per_dim_train": {
+            "mean": 5.626759052567129e-08,
+            "max": 3.4301617604724216e-07
+          },
+          "ou_kl_per_dim_validation": {
+            "mean": 5.603838349104275e-08,
+            "max": 2.414627158602231e-07
+          }
+        }
+      },
+      "mnist-M04": {
+        "autoencoder_seconds": 17.100459385022987,
+        "score_seconds": 11.336267293023411,
+        "generation_seconds_256x128": 0.4289029680076055,
+        "pilot_wall_seconds": 34.28304265200859,
+        "validation_kid": 0.3057220253857261,
+        "psnr_500": 15.785924095265806,
+        "feature_outliers": {
+          "mean_norm": 6.817740845786281,
+          "max_abs": 5.172015777794049,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 36,
+          "floored_max_abs": 0.0010198769244280728,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "torus_tv_bound": 5.747941124262102e-05,
+            "compact_total_tv_bound": 5.747941124262102e-05
+          },
+          "ou_kl_per_dim_train": {
+            "mean": 5.6267590525671e-08,
+            "max": 3.268534562888736e-07
+          },
+          "ou_kl_per_dim_validation": {
+            "mean": 5.577542088566866e-08,
+            "max": 2.607818769310924e-07
+          }
+        }
+      },
+      "mnist-M08": {
+        "autoencoder_seconds": 17.706460479006637,
+        "score_seconds": 13.958932797017042,
+        "generation_seconds_256x128": 0.4116315739811398,
+        "pilot_wall_seconds": 37.595414164010435,
+        "validation_kid": 0.4660414901999558,
+        "psnr_500": 14.781813418202967,
+        "feature_outliers": {
+          "mean_norm": 6.4322481915545735,
+          "max_abs": 3.5719204992512803,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 36,
+          "floored_max_abs": 0.0010198769244280728,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "torus_tv_bound": 0.00011495882248524204,
+            "compact_total_tv_bound": 0.00011495882248524204
+          },
+          "ou_kl_per_dim_train": {
+            "mean": 5.6267590525671036e-08,
+            "max": 2.8084575944907553e-07
+          },
+          "ou_kl_per_dim_validation": {
+            "mean": 5.6058973113177254e-08,
+            "max": 2.547003726038024e-07
+          }
+        }
+      },
+      "mnist-Q12": {
+        "autoencoder_seconds": 17.29177961300593,
+        "score_seconds": 27.089789948018733,
+        "generation_seconds_256x128": 0.34754195698769763,
+        "pilot_wall_seconds": 58.52430568001,
+        "validation_kid": 0.3749579824230005,
+        "psnr_500": 16.43795312094038,
+        "feature_outliers": {
+          "mean_norm": 6.584192279397201,
+          "max_abs": 6.688463736733652,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 36,
+          "floored_max_abs": 0.0010198769244280728,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "su2_tv_bound": 4.894437128182154e-06,
+            "compact_total_tv_bound": 4.894437128182154e-06
+          }
+        }
+      },
+      "mnist-T12": {
+        "autoencoder_seconds": 17.111603689030744,
+        "score_seconds": 14.800460730970372,
+        "generation_seconds_256x128": 0.4285585979814641,
+        "pilot_wall_seconds": 37.812027345993556,
+        "validation_kid": 0.6400520486937485,
+        "psnr_500": 15.346074422641077,
+        "feature_outliers": {
+          "mean_norm": 6.263272648296136,
+          "max_abs": 8.30163061618805,
+          "images_any_abs_over_threshold": 0,
+          "threshold": 10.0,
+          "floored_dimensions": 36,
+          "floored_max_abs": 8.30163061618805,
+          "images_floored_over_threshold": 0
+        },
+        "prior": {
+          "compact": {
+            "torus_tv_bound": 0.00017243823372786306,
+            "compact_total_tv_bound": 0.00017243823372786306
+          }
+        }
+      }
+    },
+    "real_vs_real_kid": {
+      "mnist": {
+        "primary_10x500_mean": 0.001814936304928098,
+        "primary_sd": 0.004771943932471046,
+        "val_4x256_mean": 0.0011168433761791958,
+        "val_4x256_sd": 0.005434786725049997
+      },
+      "fashion-mnist": {
+        "primary_10x500_mean": -0.006029619115484541,
+        "primary_sd": 0.012691989568705493,
+        "val_4x256_mean": -0.004914326919363258,
+        "val_4x256_sd": 0.01667931891165184
+      }
+    },
+    "projection": {
+      "seconds_per_pipeline_mean": 1165.6337359773229,
+      "pipelines": 80,
+      "process_hours_main": 25.902971910607175,
+      "chart_control_runs": 12,
+      "note": "5-way concurrent pilot, 4 CPU threads per process; excludes test evaluation, controls and sensitivity (each far smaller)"
+    },
+    "threshold_review": "delta_KID=0.005 retained. Real-vs-real primary-estimator replicate SD is 0.0048 (MNIST) and 0.0127 (Fashion-MNIST), so power to label practical gains is limited; reported to the owner before freeze.",
+    "oom_note": "The first GPU pilot attempt failed with CUDA OOM at data load (no training) because another user's job held 42 GB; logs preserved under logs/pilot-gpu-oom/."
+  },
+  "schedule": {
+    "torus_rate": 0.6,
+    "su2_rate": 10.0,
+    "ou_rate": 16.0,
+    "epsilon": 0.001,
+    "steps": 256,
+    "grid": "u_j = eps + (1 - eps) (j/N)^2",
+    "training_time": "uniform over main grid indices"
+  },
+  "source_revision": "e8ff03047916ae043d4fe91d6cc47d4f5751f21728815fcb1d064e21d99f4c1c",
+  "sources": {
+    "toroidal/phase2/d/__init__.py": "fe0f87c94986992acb4d18cc412830d802383f37f00c7d84dc24e400150f9e49",
+    "toroidal/phase2/d/__main__.py": "413982fa470ebd3c488a55573d1e7d38c1c3be3fb57ce3083708a7e1d12c2da1",
+    "toroidal/phase2/d/autoencoder.py": "cebc6887431627af62fada0517af842463088807fbed7b39e4a3d2ba39b1ebe5",
+    "toroidal/phase2/d/d0.py": "35d479fd0cdf2784b100dd32a1f486d60d2d8f1c119abcc7481d3ce233fcaa78",
+    "toroidal/phase2/d/d1.py": "5a3506983518a6968347a2af19b835d5937c33037cde9167d6f9853628be9abc",
+    "toroidal/phase2/d/data.py": "a08c12229022494ab4e088b5b297928884bdbc3d07ff14cc07478d427134723a",
+    "toroidal/phase2/d/diffusion.py": "5325d867ce9547598bdcfe1ec919027d19e69b9cf520a21024c36e087272a9d7",
+    "toroidal/phase2/d/evaluator.py": "d0e601712a971f3280607fd78233780f3b63e330c929003adf8063964b09797c",
+    "toroidal/phase2/d/groups.py": "cd00cc2d7f1c81e21b16fb1ccd7cf72e93740442b077afd23a2014ccdc05a888",
+    "toroidal/phase2/d/kernels.py": "8edbcea58bb39f4d3bbde432738a2aec89dd397c80ea29d9fdc3b9c39334fbfb",
+    "toroidal/phase2/d/metrics.py": "0e4b51e0f427d7075ee243fb0b0cfd485042d82ad47c803d3606e1b44c265b76",
+    "toroidal/phase2/d/protocol.py": "3553c2e161ff0f2b6876c91789ddf93fe31b39926f07f25ab29ae9209f124cbc",
+    "toroidal/phase2/d/score.py": "6106e102cc486825aee12616b916d0567ffe5d639645a04a54d8ad77012fe71c",
+    "toroidal/phase2/d/synthetic.py": "18eacb45cb589f25b82467d3c627fddb75376d31a0676b28699c379928af16a4",
+    "PHASE2_BRANCH_D.md": "f64d4da8352c3916b7c2701b4c55740b0dd9af22fb8e7ac0bdfee5eefc5a377e",
+    "tests/test_phase2_d.py": "f4bc3e781cecbe603b28ccb84aae208ffe7ce45188c5849f8cefa5a85f24403e"
+  },
+  "training_sources": {
+    "toroidal/phase2/d/groups.py": "cd00cc2d7f1c81e21b16fb1ccd7cf72e93740442b077afd23a2014ccdc05a888",
+    "toroidal/phase2/d/kernels.py": "8edbcea58bb39f4d3bbde432738a2aec89dd397c80ea29d9fdc3b9c39334fbfb",
+    "toroidal/phase2/d/diffusion.py": "5325d867ce9547598bdcfe1ec919027d19e69b9cf520a21024c36e087272a9d7",
+    "toroidal/phase2/d/score.py": "6106e102cc486825aee12616b916d0567ffe5d639645a04a54d8ad77012fe71c",
+    "toroidal/phase2/d/autoencoder.py": "cebc6887431627af62fada0517af842463088807fbed7b39e4a3d2ba39b1ebe5",
+    "toroidal/phase2/d/data.py": "a08c12229022494ab4e088b5b297928884bdbc3d07ff14cc07478d427134723a",
+    "toroidal/phase2/d/evaluator.py": "d0e601712a971f3280607fd78233780f3b63e330c929003adf8063964b09797c",
+    "toroidal/phase2/d/d1.py": "5a3506983518a6968347a2af19b835d5937c33037cde9167d6f9853628be9abc",
+    "toroidal/phase2/d/protocol.py": "3553c2e161ff0f2b6876c91789ddf93fe31b39926f07f25ab29ae9209f124cbc"
+  },
+  "device": "cpu",
+  "environment": {
+    "python": "3.12.3",
+    "torch": "2.7.1+cu128",
+    "cuda": "12.8",
+    "platform": "Linux-6.8.0-155-generic-x86_64-with-glibc2.39",
+    "cpu": "AMD EPYC 7763 64-Core Processor",
+    "accelerator": null,
+    "device": "cpu",
+    "torch_threads": 16,
+    "hostname": "ribeiro",
+    "numpy": "1.26.4"
+  },
+  "freeze_utc": "2026-12-11T17:29:19.781181+00:00",
+  "freeze_id": "e571f7e80c13e10d494e917a701afa4f0a26fa413486c105e047a796da0ee5fb"
+}

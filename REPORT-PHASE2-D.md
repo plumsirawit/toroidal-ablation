@@ -146,9 +146,27 @@ for g in R3 T3 Q3; do "$python" -m toroidal.phase2.d d0-discrimination --root "$
 
 # D1: learned-latent image diffusion
 
-Status: frozen 11 December 2026 at 17:29 UTC (freeze id `e571f7e8…`, training
-code `e8ff030`). All 80 pipelines are running. Results will be added only
-after the cohort is complete and the audit passes.
+Status: **complete.** The study was frozen on 11 December 2026 at 17:29 UTC
+(freeze id `e571f7e8…`, training code `e8ff030`). All 80 pipelines resolved by
+20:27 UTC with no failures, and the packet audit passed. The test set was
+unlocked only after that.
+
+**Headline.** No non-Euclidean latent geometry beats the Euclidean R¹² baseline
+on either dataset.
+
+- On the primary endpoint (terminal checkpoints, 128 NFE), every one of the 8
+  mean paired KID gains is negative.
+- Four contrasts are labelled *harm supported*: MNIST M08, T12 and Q12, and
+  Fashion-MNIST M04.
+- One is labelled *practical gain excluded*: Fashion-MNIST T12.
+- Three are *inconclusive*: MNIST M04, and Fashion-MNIST M08 and Q12. Their
+  intervals reach above the threshold, but their means are still negative.
+- No contrast reaches *practical gain supported*.
+
+The secondary validation-selected endpoint points the same way: 8 negative
+means and 5 *harm supported*. By the specification's closing rule, D1 gives no
+basis for a confirmatory follow-up of any candidate geometry. D2 remains gated
+on the owner's review.
 
 ## Design as frozen
 
@@ -231,3 +249,164 @@ D1 was therefore frozen with `device=cpu` and runs 10 pipelines at a time
 with 4 threads each. This keeps one consistent backend for all arms. It
 departs from the specification's wording, "one approved accelerator". CPU use
 was approved by the owner. Compute is reported in CPU process-hours.
+
+## Results
+
+All 80 runs are reported. None failed, so there was no failure accounting and
+no complete-pair sensitivity analysis to do. The figures are generated from the
+compact tables in `results/phase2/d/d1/` by `python -m
+toroidal.phase2.d.d1_figures`.
+
+### Primary: paired KID gains over R¹²
+
+Gain is defined as KID(E12) − KID(candidate), so a positive gain means the
+candidate is better. The practical threshold is δ_KID = 0.005. Intervals are
+Bonferroni-simultaneous 95% paired Student intervals over the frozen family of
+8 contrasts per endpoint. The seed-bootstrap column is a sensitivity analysis:
+it uses 20,000 resamples of whole seeds with the frozen seed 24121146.
+
+| Endpoint | Dataset | Candidate | Mean gain | SD | Simultaneous 95% | Seed-bootstrap simultaneous 95% | Outcome |
+|---|---|---|---:|---:|---|---|---|
+| terminal (primary) | MNIST | M04 | -0.0122 | 0.0130 | [-0.0299, +0.0054] | [-0.0237, -0.0012] | inconclusive |
+| terminal (primary) | MNIST | M08 | -0.0179 | 0.0108 | [-0.0326, -0.0032] | [-0.0277, -0.0091] | harm supported |
+| terminal (primary) | MNIST | T12 | -0.0207 | 0.0129 | [-0.0383, -0.0031] | [-0.0317, -0.0089] | harm supported |
+| terminal (primary) | MNIST | Q12 | -0.0146 | 0.0072 | [-0.0244, -0.0047] | [-0.0208, -0.0081] | harm supported |
+| terminal (primary) | Fashion-MNIST | M04 | -0.0277 | 0.0124 | [-0.0446, -0.0109] | [-0.0394, -0.0178] | harm supported |
+| terminal (primary) | Fashion-MNIST | M08 | -0.0032 | 0.0145 | [-0.0230, +0.0165] | [-0.0155, +0.0108] | inconclusive |
+| terminal (primary) | Fashion-MNIST | T12 | -0.0130 | 0.0107 | [-0.0276, +0.0016] | [-0.0224, -0.0038] | practical gain excluded |
+| terminal (primary) | Fashion-MNIST | Q12 | -0.0080 | 0.0120 | [-0.0243, +0.0084] | [-0.0182, +0.0028] | inconclusive |
+| validation-selected | MNIST | M04 | -0.0112 | 0.0099 | [-0.0248, +0.0023] | [-0.0195, -0.0020] | practical gain excluded |
+| validation-selected | MNIST | M08 | -0.0175 | 0.0136 | [-0.0360, +0.0010] | [-0.0317, -0.0070] | practical gain excluded |
+| validation-selected | MNIST | T12 | -0.0210 | 0.0099 | [-0.0345, -0.0076] | [-0.0296, -0.0125] | harm supported |
+| validation-selected | MNIST | Q12 | -0.0137 | 0.0072 | [-0.0236, -0.0039] | [-0.0204, -0.0075] | harm supported |
+| validation-selected | Fashion-MNIST | M04 | -0.0269 | 0.0163 | [-0.0491, -0.0047] | [-0.0406, -0.0118] | harm supported |
+| validation-selected | Fashion-MNIST | M08 | -0.0114 | 0.0136 | [-0.0299, +0.0071] | [-0.0251, -0.0021] | inconclusive |
+| validation-selected | Fashion-MNIST | T12 | -0.0181 | 0.0080 | [-0.0290, -0.0071] | [-0.0264, -0.0124] | harm supported |
+| validation-selected | Fashion-MNIST | Q12 | -0.0153 | 0.0094 | [-0.0280, -0.0025] | [-0.0230, -0.0068] | harm supported |
+
+![Paired KID gains](results/phase2/d/d1/kid-gains.png)
+
+Per-seed gains, medians and pointwise intervals are in
+`results/phase2/d/d1/contrasts.csv`. Each seed's KID is the mean of two
+independent generation replicates of 5,000 images. The raw replicate values
+are in `per_run.csv`.
+
+### Per-arm outcomes (secondary, exploratory)
+
+| Dataset | Arm | Terminal KID (mean ± SD over 8 seeds) | Selected-endpoint KID | Fréchet (features) | Precision | Recall | Recon PSNR (dB) | Recon KID | Score training (s) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| MNIST | E12 R¹² | 0.0444 ± 0.0073 | 0.0441 | 3.00 | 0.841 | 0.788 | 21.16 | -0.0222 | 388 |
+| MNIST | M04 R⁸×T⁴ | 0.0566 ± 0.0088 | 0.0553 | 3.91 | 0.865 | 0.671 | 19.82 | -0.0130 | 412 |
+| MNIST | M08 R⁴×T⁸ | 0.0623 ± 0.0087 | 0.0616 | 5.07 | 0.819 | 0.740 | 20.56 | -0.0163 | 437 |
+| MNIST | T12 T¹² | 0.0651 ± 0.0088 | 0.0651 | 5.11 | 0.761 | 0.794 | 20.72 | -0.0168 | 455 |
+| MNIST | Q12 SU(2)⁴ | 0.0590 ± 0.0043 | 0.0578 | 5.32 | 0.757 | 0.817 | 21.22 | -0.0215 | 867 |
+| Fashion-MNIST | E12 R¹² | 0.1316 ± 0.0142 | 0.1215 | 14.29 | 0.920 | 0.277 | 20.20 | 0.0936 | 387 |
+| Fashion-MNIST | M04 R⁸×T⁴ | 0.1594 ± 0.0100 | 0.1485 | 17.21 | 0.942 | 0.196 | 19.44 | 0.1186 | 403 |
+| Fashion-MNIST | M08 R⁴×T⁸ | 0.1349 ± 0.0171 | 0.1329 | 14.66 | 0.916 | 0.257 | 19.93 | 0.1098 | 430 |
+| Fashion-MNIST | T12 T¹² | 0.1446 ± 0.0117 | 0.1396 | 15.95 | 0.865 | 0.298 | 19.83 | 0.1228 | 453 |
+| Fashion-MNIST | Q12 SU(2)⁴ | 0.1396 ± 0.0085 | 0.1368 | 15.21 | 0.859 | 0.331 | 20.20 | 0.0958 | 655 |
+
+The Fréchet distance and k = 3 precision/recall use the frozen evaluator's
+standardized 128-d features. The Fréchet distance is not an official FID.
+Reconstruction metrics compare test images with their reconstructions through
+the terminal autoencoder. Every arm covers all 10 classes.
+
+![Uncurated samples](results/phase2/d/d1/samples-seed0.png)
+
+### Reading the results
+
+- **Reconstruction does not fully explain the gaps.** On MNIST, Q12 matches
+  E12's reconstruction (21.2 dB PSNR, reconstruction KID ≈ −0.02) yet generates
+  measurably worse samples (gain −0.015, *harm supported*). Under §5 this
+  suggests, but does not prove, a cost from the diffusion and score stage on
+  SU(2)⁴. M04's lower reconstruction PSNR (about 1.3 dB below E12 on MNIST and
+  0.8 dB on Fashion) makes its deficit an end-to-end pipeline result.
+- **Fashion-MNIST is limited by reconstruction for every arm.**
+  Reconstructions alone already score a KID of 0.094–0.123, against 0.13–0.16
+  for generated samples. The latent model adds comparatively little error, so
+  this benchmark discriminates between geometries less sharply than MNIST.
+- **Precision and recall trade off across geometries.** The compact arms (T12,
+  Q12) have lower precision and higher or equal recall than E12. This is
+  consistent with a uniform compact prior spreading mass into low-density
+  decoder regions. It is a hypothesis, not a tested mechanism.
+- **Cost.** At equal updates and NFE, the SU(2) score training costs about
+  2.2× the E12 wall time on this CPU backend (867 s versus 388 s on MNIST). It
+  spends this on kernel and table evaluation, because the network sizes are
+  matched. Generating 5,000 images takes 5.0–6.6 s for every arm. Since no
+  candidate wins at equal updates, a runtime-matched comparison would not
+  change any conclusion.
+
+### Validation-only controls
+
+**Sampling sensitivity.** This covers the first two seeds per cell, using
+1,024 images and the 4×256 estimator; see `sensitivity.csv`. Validation KID
+changes non-monotonically and only within estimator noise between 64, 128, 256
+and 512 NFE. That noise has an SD of about 0.005 on MNIST and 0.017 on
+Fashion-MNIST. The frozen 128 NFE is not a binding choice for any arm.
+
+**Chart-cut coordinate control.** This covers 12 score runs; see
+`chart_control.csv`. The same frozen codes and decoder are used. Torus
+coordinates are cut to the representative interval [−0.5, 0.5) and modelled
+with a Euclidean OU score. Across the 12 runs, validation KID differs from the
+intrinsic torus pipeline by −0.016 to +0.013, with no consistent sign. That is
+within estimator noise. Training codes within 0.05 of the cut make up 1.7–10%,
+and 0.5–4% of generated torus coordinates land outside the chart before
+wrapping. With these codes and decoders, intrinsic torus noise and a chart-cut
+Euclidean noise are therefore not distinguishable at validation. This control
+is chart-dependent and is not a topology-free equivalent model.
+
+**Capacity diagnostic.** Not triggered. All 16 E12 autoencoders end with
+terminal validation PSNR above the predeclared thresholds: 21.1–21.2 dB on
+MNIST (threshold 20) and 20.2–20.3 dB on Fashion-MNIST (threshold 17).
+
+### Diagnostics and caveats
+
+- **Prior-only decoding.** Decoding the terminal prior without diffusion gives
+  a KID far above that of generated samples for every arm, as it should. On
+  MNIST, though, the prior-only value is extreme for T12 (median about 6,900)
+  and Q12 (median about 160).
+  - Cause: the 2 near-dead MNIST evaluator units disclosed before the freeze.
+    Uniform-prior codes decode to off-manifold images that push these
+    floor-standardized features to about 400. The cubic kernel then amplifies
+    any pair of such images in the same block.
+  - This is an artifact of the evaluator's feature normalization, not a
+    sampler failure.
+  - The primary generated samples are not affected in the same way. At most 9
+    of the 80,000 generated images per arm exceed a standardized value of 10
+    in a floored dimension. Such an image only inflates its block when paired
+    with another outlier in the same block, because diagonal terms are
+    excluded.
+- **Negative reconstruction KID on MNIST** (about −0.013 to −0.022). This is
+  a legitimate unbiased estimate and was not clipped. It is a few
+  estimator-noise SDs below zero, so reconstructions are statistically very
+  close to real test images in this feature space.
+- **Power.** As disclosed before the freeze, δ = 0.005 is at or below the
+  noise floor of the estimator. Simultaneous half-widths are about 0.01–0.02.
+  The inconclusive cells therefore do not show equivalence. They are simply
+  not resolved at this seed count.
+- **Scope.** D1 compares complete pipelines at d = 12 on two small grayscale
+  datasets, with one autoencoder architecture and fixed schedules. It tests
+  neither spatial latents nor conditioning. A null or negative result here does
+  not refute the wider hypothesis. Equally, nothing here supports it.
+
+### Compute and reproducibility
+
+Training used 27.9 CPU process-hours across the 80 pipelines. The controls
+and held-out evaluation took about 3 more process-hours, and the pilot under
+0.2. That is well within the 72-hour ceiling. All work ran at nice 19. The
+main cohort used 10 × 4 threads, and the later stages used at most 16 threads
+on the shared host. No GPU was used.
+
+To reproduce, run these from the repository root after sourcing the
+environment:
+
+```
+python -m toroidal.phase2.d d1-audit    --root $ROOT
+python -m toroidal.phase2.d d1-evaluate --root $ROOT [--dataset D --run-id ID]
+python -m toroidal.phase2.d d1-control  --root $ROOT --kind chart|sensitivity --run-id ID
+python -m toroidal.phase2.d d1-tables   --root $ROOT --output results/phase2/d/d1
+```
+
+`ROOT` is `/tmp/toroidal-ablation-spongn/phase2d/d1`. The checkpoints, sample
+banks and evaluators live there, outside Git, and are archived as
+tarballs under `/tmp/toroidal-ablation-spongn/archives/` for copying off-host.
