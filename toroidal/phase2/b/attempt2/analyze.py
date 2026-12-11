@@ -3,6 +3,7 @@
 import argparse
 from collections import defaultdict
 import csv
+import hashlib
 from pathlib import Path
 from statistics import mean, median
 
@@ -120,7 +121,7 @@ def collect_resource(root):
         usage=[]
         for line in cpu.read_text().splitlines():
             words=line.split()
-            if len(words)==17 and words[0].isdigit():
+            if len(words)>=17 and words[0].isdigit():
                 usage.append(100-float(words[14]))
         if len(usage)>1:
             result["cpu_samples"]=len(usage)-1
@@ -590,6 +591,8 @@ def main():
              "training_config":"manifest.json","measured_evaluation":"evaluation.json",
              "verified_packets":audit["checkpoint_count"],"selection":"analysis/mechanism_selection.json",
              "analysis_tables":[f"analysis/{key}.csv" for key in tables]}
+    archive["analysis_source_sha256"] = {name:hashlib.sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
+                                         for name in ("analyze.py","interpret.py")}
     write_json(output/"archive-manifest.json",archive)
     endpoint_figures(output,config,rows,paired,censor)
     contrast_figures(output,config,effects,paired)

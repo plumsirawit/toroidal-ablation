@@ -71,6 +71,9 @@ the user service `toroidal-phase2b-attempt2-spongn`.
 The training revision is `d662cda` and the freeze identity starts with
 `6b6426cc9ce7`.
 
+The reporting parser accepts the host's extra guest-time column in
+`vmstat`. This reporting correction was made before held-out evaluation.
+
 ## Replay and artifacts
 
 The versioned packets include the complete persistent model, Adam
