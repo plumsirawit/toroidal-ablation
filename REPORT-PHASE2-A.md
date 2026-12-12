@@ -2,13 +2,23 @@
 
 Phase 2A tests whether periodic token coordinates help a transformer fit categorical modular sequence accumulation at fixed intrinsic dimension and approximately matched parameter count. The first tranche covers all four tasks, d=16, k in {0, 2}, and all eight protocol seeds. It uses 64 of the 448 planned trajectories, with eight CPUs and 32 GB RAM on Euler. Test evaluation, the remaining 384 runs, and confirmatory intervals are held at the approval gate.
 
-As of 12 December 2026, Gate 0 passed and the first validation submission ended before training. There are 0 of 64 completed validation runs and no main study outcomes yet. The corrected launcher will be checked under Slurm before the unchanged tranche restarts.
+As of 12 December 2026, the corrected Gate 0 passed. The first validation submission failed before training. The corrected tranche has been released by Slurm and there are 0 of 64 completed validation runs at this snapshot.
 
 ## Validation launch failure and recovery
 
 Gate 0 job `24392254` completed. Validation job `24392256` failed while the worker pool was starting because Python's spawn context could not unpickle the training function from the package's `__main__` module. No worker entered training and no checkpoints were produced. Slurm cancelled dependent summary job `24392260`.
 
 The worker entry point now lives in the importable training module. Gate 0 includes a two-update smoke run using the same worker pool as the CLI and verifies the two resulting checkpoints in an isolated directory. The protocol, model, split, and run grid are unchanged. The original manifest, CPU pilot, empty run inventory, and failure log are preserved. [First validation attempt](results/phase2/a/attempt-24392256).
+
+| Recovery stage | Slurm job | Start condition |
+|---|---:|---|
+| Gate 0 and spawned-worker smoke test | 24610968 | Euler scheduler |
+| 64-run validation tranche | 24610976 | Gate 0 succeeds |
+| Validation report and diagnostics | 24610977 | All 64 trajectories finish |
+
+The recovered gate passed all seven checks and the spawned-worker smoke run wrote both expected checkpoints. The repeat pilot projects 1.31 hours including the timing margin once training starts, with 2.22 GiB summed worker peak RSS. The recovered manifest hash is `f2628393217f509d4f6cfa4248b5e019da206f89fcdb285057ea71961e7611e8`. Its splits, configuration, and all 448 planned run rows match the first freeze. [Recovered gate log](results/phase2/a/gate0-24610968.log) · [Recovered manifest](results/phase2/a/manifest.json) · [Repeat CPU pilot](results/phase2/a/cpu_pilot.json).
+
+The detached Euler monitor `toroidal-2a-24610968` sends milestone and failure updates to the project email address. The jobs continue independently of SSH. Validation is eligible for four-hour backfill with a 24-hour maximum.
 
 The execution details follow [Branch A](PHASE2_BRANCH_A.md) and the [Phase II charter](PHASE2.md). [Implementation on Euler](notes/phase2/a/IMPLEMENTATION.md).
 
@@ -46,4 +56,9 @@ rsync -avP --include='/manifest.json' --include='/pilot.json' \
   phase2a-euler/
 ```
 
-Once the validation summary finishes, its report and figures are under `results/phase2/a/` on Euler. Use the run checkpoint indexes and their SHA-256 fields to verify downloaded packets.
+The compact validation report, tables, and figures are written to the Euler results directory. The same directory holds the current pilot and manifest after Gate 0. Use the run checkpoint indexes and their SHA-256 fields to verify downloaded packets.
+
+```bash
+rsync -avP spongnakintr@euler.ethz.ch:/cluster/home/spongnakintr/toroidal-ablation/results/phase2/a/ \
+  phase2a-euler/results/
+```

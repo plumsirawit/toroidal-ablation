@@ -1,0 +1,12 @@
+test_groups_coverage_and_oracle (test_phase2a.DataTests) ... ok
+test_plan_and_parameter_matching (test_phase2a.DataTests) ... ok
+test_unrank (test_phase2a.DataTests) ... ok
+test_atomic_checkpoint_replay_and_train_val_only (test_phase2a.ModelTests) ... ok
+test_euclidean_reference_and_masks (test_phase2a.ModelTests) ... ok
+test_feature_accuracy_and_independent_token_lifts (test_phase2a.ModelTests) ... ok
+test_shifted_adam_trajectory (test_phase2a.ModelTests) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 8.413s
+
+OK

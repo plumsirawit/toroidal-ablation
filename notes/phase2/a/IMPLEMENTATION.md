@@ -12,15 +12,15 @@ The trainer writes atomic step-indexed packets at the specified milestones, ever
 
 ## Reproduction and retrieval
 
-Run from the repository root. The first command stages pinned CPU wheels. Submit the short correctness job first and use its returned ID for the dependency.
+Run from the repository root. The first command stages pinned CPU wheels. Submit the short correctness job first and assign its returned ID to `gate_job_id` for the dependency.
 
 ```bash
 UV_CONCURRENT_DOWNLOADS=2 UV_CONCURRENT_INSTALLS=1 bash scripts/phase2a_env.sh
 sbatch --parsable --job-name=toroidal-2a-gate0 --cpus-per-task=8 --mem-per-cpu=4G \
   --time=00:10:00 --output=outputs/phase2/a/logs/gate0-%j.log scripts/phase2a_slurm.sh gate0 22
-sbatch --parsable --dependency=afterok:24392254 --kill-on-invalid-dep=yes \
+sbatch --parsable --dependency="afterok:$gate_job_id" --kill-on-invalid-dep=yes \
   --job-name=toroidal-2a-validation --cpus-per-task=8 --mem-per-cpu=4G \
-  --time=24:00:00 --output=outputs/phase2/a/logs/tranche-%j.log scripts/phase2a_slurm.sh tranche
+  --time=24:00:00 --time-min=04:00:00 --output=outputs/phase2/a/logs/tranche-%j.log scripts/phase2a_slurm.sh tranche
 ```
 
 The current study stores its pilot and freeze manifest under `outputs/phase2/a/` on the project home filesystem. The `runs/<run ID>/` directories hold the checkpoint tensors, per-run hashes, raw learning curves, and status. Compact tables are written under `results/phase2/a/` as each seed wave resolves. Access any of these paths directly on Euler. Slurm records scheduler status in `sacct` and writes stdout to `outputs/phase2/a/logs/`. Retrying the same tranche command resumes an interrupted run from its latest committed packet if the backend, source and data match the frozen manifest.
@@ -29,6 +29,6 @@ The reference backend uses FP32 Torch 2.7.1 CPU wheels, one thread per process a
 
 The validation summary job runs `python -m scripts.phase2a_validation_summary` after the full tranche. It writes train-frequency and random-guess baselines, descriptive validation seed pairs and learning-curve plots under `results/phase2/a/`. It never opens the test split.
 
-The detached terminal session `toroidal-2a-24392254` polls Slurm accounting every three minutes with negligible load. It sends a heartbeat every three hours while waiting and an email on a terminal failure or completed validation report. The compute jobs send Gate 0 and tranche milestones using Euler mail when available. The watcher log is `outputs/phase2/a/logs/watcher-24392254.log`. Slurm runs each stage independently of this monitor and of SSH.
+The detached terminal session `toroidal-2a-24610968` polls Slurm accounting every three minutes with negligible load. It sends a heartbeat every three hours while waiting and an email on a terminal failure or completed validation report. The compute jobs send Gate 0 and tranche milestones using Euler mail when available. The watcher log is `outputs/phase2/a/logs/watcher-24610968.log`. Slurm runs each stage independently of this monitor and of SSH.
 
 The validation summary also checks the indexed hashes and probes the initial, earliest validation minimum, and terminal checkpoints of each completed run. The embedding diagnostic indexes the exact radix-five Fourier transform by canonical vocabulary residues. It computes the 16 periodic harmonics, normalized real power, and maximum-null corrections over 256 reproducible vocabulary permutations. The weights and logits used for fitting remain categorical throughout. On a fixed validation sample the summary records class dispersion and separation of the query by block, query-to-position attention by head, operand-reversal agreement, and the input-lift Jacobian norm of the true-versus-best-competitor margin. Full probe arrays live alongside the run packets. These diagnostics describe representation and sensitivity under the trained model.
