@@ -1,0 +1,19 @@
+{
+  "tasks": ["A-mod-1", "A-mod-2", "A-mod-3", "A-add-3"],
+  "periodic_coordinates": {"16": [0, 1, 2, 3, 4, 8, 16], "32": [0, 1, 2, 3, 4, 16, 32]},
+  "seeds": [2027, 2053, 2081, 2111, 2141, 2179, 2203, 2237],
+  "tranche": {"d": 16, "k": [0, 2]},
+  "depth": 2,
+  "baseline_width": 128,
+  "batch_size": 128,
+  "updates": 30000,
+  "evaluation_interval": 200,
+  "checkpoints": [0, 1000, 3000, 5000, 10000, 20000, 30000],
+  "train_probe_size": 2048,
+  "learning_rate": 0.003,
+  "adam_betas": [0.9, 0.999],
+  "adam_epsilon": 1e-8,
+  "practical_threshold": 0.05,
+  "primary_contrasts": 48,
+  "cpu_workers": 8
+}

@@ -1,0 +1,26 @@
+test_groups_coverage_and_oracle (test_phase2a.DataTests) ... ok
+test_plan_and_parameter_matching (test_phase2a.DataTests) ... ok
+test_unrank (test_phase2a.DataTests) ... ok
+test_atomic_checkpoint_replay_and_train_val_only (test_phase2a.ModelTests) ... ok
+test_euclidean_reference_and_masks (test_phase2a.ModelTests) ... ok
+test_feature_accuracy_and_independent_token_lifts (test_phase2a.ModelTests) ... ok
+test_shifted_adam_trajectory (test_phase2a.ModelTests) ... FAIL
+
+======================================================================
+FAIL: test_shifted_adam_trajectory (test_phase2a.ModelTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/cluster/home/spongnakintr/toroidal-ablation/tests/test_phase2a.py", line 127, in test_shifted_adam_trajectory
+    torch.testing.assert_close(left, right - shifts.get(name, 0), atol=tolerance, rtol=tolerance)
+  File "/cluster/home/spongnakintr/toroidal-ablation/outputs/phase2/a/cpu-env/lib/python3.10/site-packages/torch/testing/_comparison.py", line 1519, in assert_close
+    raise error_metas[0].to_error(msg)
+AssertionError: Tensor-likes are not close!
+
+Mismatched elements: 4 / 96 (4.2%)
+Greatest absolute difference: 0.0006162896752357483 at index (62,) (up to 0.0002 allowed)
+Greatest relative difference: 4.091719627380371 at index (63,) (up to 0.0002 allowed)
+
+----------------------------------------------------------------------
+Ran 7 tests in 12.620s
+
+FAILED (failures=1)

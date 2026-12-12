@@ -1,0 +1,113 @@
+[Toroidal 2A] Validation tranche started
+Slurm job 24392256 is running the frozen Phase 2A validation tranche. Log: /cluster/home/spongnakintr/toroidal-ablation/outputs/phase2/a/logs/tranche-24392256.log
+Manifest SHA-256 35ac08bbfc4174cccfff577fa83837bb594726b6189e0a34e92079a30d032b9b
+Process SpawnProcess-5:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.10/concurrent/futures/process.py", line 240, in _process_worker
+    call_item = call_queue.get(block=True)
+  File "/usr/lib/python3.10/multiprocessing/queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+AttributeError: Can't get attribute 'run_one' on <module '__main__' (built-in)>
+Process SpawnProcess-4:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.10/concurrent/futures/process.py", line 240, in _process_worker
+    call_item = call_queue.get(block=True)
+  File "/usr/lib/python3.10/multiprocessing/queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+AttributeError: Can't get attribute 'run_one' on <module '__main__' (built-in)>
+Process SpawnProcess-2:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.10/concurrent/futures/process.py", line 240, in _process_worker
+    call_item = call_queue.get(block=True)
+  File "/usr/lib/python3.10/multiprocessing/queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+AttributeError: Can't get attribute 'run_one' on <module '__main__' (built-in)>
+Process SpawnProcess-7:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.10/concurrent/futures/process.py", line 240, in _process_worker
+    call_item = call_queue.get(block=True)
+  File "/usr/lib/python3.10/multiprocessing/queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+AttributeError: Can't get attribute 'run_one' on <module '__main__' (built-in)>
+Process SpawnProcess-8:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.10/concurrent/futures/process.py", line 240, in _process_worker
+    call_item = call_queue.get(block=True)
+  File "/usr/lib/python3.10/multiprocessing/queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+AttributeError: Can't get attribute 'run_one' on <module '__main__' (built-in)>
+Process SpawnProcess-1:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.10/concurrent/futures/process.py", line 240, in _process_worker
+    call_item = call_queue.get(block=True)
+  File "/usr/lib/python3.10/multiprocessing/queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+AttributeError: Can't get attribute 'run_one' on <module '__main__' (built-in)>
+Process SpawnProcess-3:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.10/concurrent/futures/process.py", line 240, in _process_worker
+    call_item = call_queue.get(block=True)
+  File "/usr/lib/python3.10/multiprocessing/queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+AttributeError: Can't get attribute 'run_one' on <module '__main__' (built-in)>
+Process SpawnProcess-6:
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 314, in _bootstrap
+    self.run()
+  File "/usr/lib/python3.10/multiprocessing/process.py", line 108, in run
+    self._target(*self._args, **self._kwargs)
+  File "/usr/lib/python3.10/concurrent/futures/process.py", line 240, in _process_worker
+    call_item = call_queue.get(block=True)
+  File "/usr/lib/python3.10/multiprocessing/queues.py", line 122, in get
+    return _ForkingPickler.loads(res)
+AttributeError: Can't get attribute 'run_one' on <module '__main__' (built-in)>
+Failed A-mod-1-d16-k0-s2027: A process in the process pool was terminated abruptly while the future was running or pending.
+Failed A-mod-1-d16-k2-s2027: A process in the process pool was terminated abruptly while the future was running or pending.
+Failed A-mod-2-d16-k0-s2027: A process in the process pool was terminated abruptly while the future was running or pending.
+Failed A-mod-2-d16-k2-s2027: A process in the process pool was terminated abruptly while the future was running or pending.
+Failed A-mod-3-d16-k0-s2027: A process in the process pool was terminated abruptly while the future was running or pending.
+Failed A-mod-3-d16-k2-s2027: A process in the process pool was terminated abruptly while the future was running or pending.
+Failed A-add-3-d16-k0-s2027: A process in the process pool was terminated abruptly while the future was running or pending.
+Failed A-add-3-d16-k2-s2027: A process in the process pool was terminated abruptly while the future was running or pending.
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/runpy.py", line 196, in _run_module_as_main
+    return _run_code(code, main_globals, None,
+  File "/usr/lib/python3.10/runpy.py", line 86, in _run_code
+    exec(code, run_globals)
+  File "/cluster/home/spongnakintr/toroidal-ablation/toroidal/phase2/a/__main__.py", line 104, in <module>
+    main()
+  File "/cluster/home/spongnakintr/toroidal-ablation/toroidal/phase2/a/__main__.py", line 100, in main
+    tranche(output)
+  File "/cluster/home/spongnakintr/toroidal-ablation/toroidal/phase2/a/__main__.py", line 80, in tranche
+    raise RuntimeError(f"Validation tranche paused at seed {seed}: {', '.join(failures)}")
+RuntimeError: Validation tranche paused at seed 2027: A-mod-1-d16-k0-s2027, A-mod-1-d16-k2-s2027, A-mod-2-d16-k0-s2027, A-mod-2-d16-k2-s2027, A-mod-3-d16-k0-s2027, A-mod-3-d16-k2-s2027, A-add-3-d16-k0-s2027, A-add-3-d16-k2-s2027
+[Toroidal 2A] Slurm job 24392256 stopped
+Stage validation exited with code 1. Log: /cluster/home/spongnakintr/toroidal-ablation/outputs/phase2/a/logs/tranche-24392256.log
