@@ -1,0 +1,28 @@
+{
+  "checked_at": "2026-12-14T19:40:49+01:00",
+  "run_manifest_sha256": "f2628393217f509d4f6cfa4248b5e019da206f89fcdb285057ea71961e7611e8",
+  "validation_runs": 64,
+  "optimizer_steps_per_run": 30000,
+  "checkpoints_verified_against_run_indexes": 2761,
+  "dataset_splits_verified_against_manifest": 12,
+  "backup_files": 3336,
+  "backup_bytes": 1398806677,
+  "file_counts": {
+    "attempt-24392256": 3,
+    "data": 12,
+    "logs": 17,
+    "manifest.json": 1,
+    "pilot.json": 1,
+    "runs": 3299,
+    "supervision": 3
+  },
+  "file_bytes": {
+    "attempt-24392256": 225914,
+    "data": 807500,
+    "logs": 20755,
+    "manifest.json": 156318,
+    "pilot.json": 20555,
+    "runs": 1397563357,
+    "supervision": 12278
+  }
+}

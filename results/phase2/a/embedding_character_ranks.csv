@@ -1,0 +1,174 @@
+id,task,k,seed,step,roles,real_rank,periodic_rank,combined_significant_rank
+A-mod-1-d16-k0-s2027,A-mod-1,0,2027,0,initial best,1,,0
+A-mod-1-d16-k0-s2027,A-mod-1,0,2027,30000,terminal,1,,0
+A-mod-1-d16-k0-s2053,A-mod-1,0,2053,0,initial best,1,,0
+A-mod-1-d16-k0-s2053,A-mod-1,0,2053,30000,terminal,1,,0
+A-mod-1-d16-k0-s2081,A-mod-1,0,2081,0,initial best,1,,0
+A-mod-1-d16-k0-s2081,A-mod-1,0,2081,30000,terminal,1,,0
+A-mod-1-d16-k0-s2111,A-mod-1,0,2111,0,initial best,1,,0
+A-mod-1-d16-k0-s2111,A-mod-1,0,2111,30000,terminal,1,,0
+A-mod-1-d16-k0-s2141,A-mod-1,0,2141,0,initial best,1,,0
+A-mod-1-d16-k0-s2141,A-mod-1,0,2141,30000,terminal,1,,0
+A-mod-1-d16-k0-s2179,A-mod-1,0,2179,0,initial best,1,,0
+A-mod-1-d16-k0-s2179,A-mod-1,0,2179,30000,terminal,1,,0
+A-mod-1-d16-k0-s2203,A-mod-1,0,2203,0,initial best,1,,0
+A-mod-1-d16-k0-s2203,A-mod-1,0,2203,30000,terminal,1,,0
+A-mod-1-d16-k0-s2237,A-mod-1,0,2237,0,initial best,1,,0
+A-mod-1-d16-k0-s2237,A-mod-1,0,2237,30000,terminal,1,,0
+A-mod-1-d16-k2-s2027,A-mod-1,2,2027,0,initial best,1,1,0
+A-mod-1-d16-k2-s2027,A-mod-1,2,2027,30000,terminal,1,1,0
+A-mod-1-d16-k2-s2053,A-mod-1,2,2053,0,initial best,1,1,0
+A-mod-1-d16-k2-s2053,A-mod-1,2,2053,30000,terminal,1,1,0
+A-mod-1-d16-k2-s2081,A-mod-1,2,2081,0,initial best,1,1,0
+A-mod-1-d16-k2-s2081,A-mod-1,2,2081,30000,terminal,1,1,0
+A-mod-1-d16-k2-s2111,A-mod-1,2,2111,0,initial best,1,1,0
+A-mod-1-d16-k2-s2111,A-mod-1,2,2111,30000,terminal,1,1,0
+A-mod-1-d16-k2-s2141,A-mod-1,2,2141,0,initial best,1,1,0
+A-mod-1-d16-k2-s2141,A-mod-1,2,2141,30000,terminal,1,1,1
+A-mod-1-d16-k2-s2179,A-mod-1,2,2179,0,initial best,1,1,0
+A-mod-1-d16-k2-s2179,A-mod-1,2,2179,30000,terminal,1,1,0
+A-mod-1-d16-k2-s2203,A-mod-1,2,2203,0,initial best,1,1,0
+A-mod-1-d16-k2-s2203,A-mod-1,2,2203,30000,terminal,1,1,0
+A-mod-1-d16-k2-s2237,A-mod-1,2,2237,0,initial best,1,1,0
+A-mod-1-d16-k2-s2237,A-mod-1,2,2237,30000,terminal,1,1,0
+A-mod-2-d16-k0-s2027,A-mod-2,0,2027,0,initial,2,,0
+A-mod-2-d16-k0-s2027,A-mod-2,0,2027,28800,best,2,,1
+A-mod-2-d16-k0-s2027,A-mod-2,0,2027,30000,terminal,2,,1
+A-mod-2-d16-k0-s2053,A-mod-2,0,2053,0,initial,2,,0
+A-mod-2-d16-k0-s2053,A-mod-2,0,2053,29200,best,2,,1
+A-mod-2-d16-k0-s2053,A-mod-2,0,2053,30000,terminal,2,,1
+A-mod-2-d16-k0-s2081,A-mod-2,0,2081,0,initial,2,,0
+A-mod-2-d16-k0-s2081,A-mod-2,0,2081,28000,best,2,,1
+A-mod-2-d16-k0-s2081,A-mod-2,0,2081,30000,terminal,2,,1
+A-mod-2-d16-k0-s2111,A-mod-2,0,2111,0,initial,2,,0
+A-mod-2-d16-k0-s2111,A-mod-2,0,2111,5600,best,2,,1
+A-mod-2-d16-k0-s2111,A-mod-2,0,2111,30000,terminal,2,,1
+A-mod-2-d16-k0-s2141,A-mod-2,0,2141,0,initial,2,,0
+A-mod-2-d16-k0-s2141,A-mod-2,0,2141,20400,best,2,,1
+A-mod-2-d16-k0-s2141,A-mod-2,0,2141,30000,terminal,2,,1
+A-mod-2-d16-k0-s2179,A-mod-2,0,2179,0,initial,2,,0
+A-mod-2-d16-k0-s2179,A-mod-2,0,2179,27400,best,2,,1
+A-mod-2-d16-k0-s2179,A-mod-2,0,2179,30000,terminal,2,,1
+A-mod-2-d16-k0-s2203,A-mod-2,0,2203,0,initial,2,,0
+A-mod-2-d16-k0-s2203,A-mod-2,0,2203,28200,best,2,,1
+A-mod-2-d16-k0-s2203,A-mod-2,0,2203,30000,terminal,2,,1
+A-mod-2-d16-k0-s2237,A-mod-2,0,2237,0,initial,2,,0
+A-mod-2-d16-k0-s2237,A-mod-2,0,2237,27200,best,2,,1
+A-mod-2-d16-k0-s2237,A-mod-2,0,2237,30000,terminal,2,,1
+A-mod-2-d16-k2-s2027,A-mod-2,2,2027,0,initial,2,2,0
+A-mod-2-d16-k2-s2027,A-mod-2,2,2027,10400,best,2,2,0
+A-mod-2-d16-k2-s2027,A-mod-2,2,2027,30000,terminal,2,2,0
+A-mod-2-d16-k2-s2053,A-mod-2,2,2053,0,initial,2,2,0
+A-mod-2-d16-k2-s2053,A-mod-2,2,2053,25800,best,2,2,0
+A-mod-2-d16-k2-s2053,A-mod-2,2,2053,30000,terminal,2,2,0
+A-mod-2-d16-k2-s2081,A-mod-2,2,2081,0,initial,2,2,0
+A-mod-2-d16-k2-s2081,A-mod-2,2,2081,3000,best,2,2,0
+A-mod-2-d16-k2-s2081,A-mod-2,2,2081,30000,terminal,2,2,0
+A-mod-2-d16-k2-s2111,A-mod-2,2,2111,0,initial,2,2,0
+A-mod-2-d16-k2-s2111,A-mod-2,2,2111,27200,best,2,2,1
+A-mod-2-d16-k2-s2111,A-mod-2,2,2111,30000,terminal,2,2,0
+A-mod-2-d16-k2-s2141,A-mod-2,2,2141,0,initial,2,2,0
+A-mod-2-d16-k2-s2141,A-mod-2,2,2141,14400,best,2,2,1
+A-mod-2-d16-k2-s2141,A-mod-2,2,2141,30000,terminal,2,2,0
+A-mod-2-d16-k2-s2179,A-mod-2,2,2179,0,initial,2,2,0
+A-mod-2-d16-k2-s2179,A-mod-2,2,2179,22400,best,2,2,0
+A-mod-2-d16-k2-s2179,A-mod-2,2,2179,30000,terminal,2,1,0
+A-mod-2-d16-k2-s2203,A-mod-2,2,2203,0,initial,2,2,0
+A-mod-2-d16-k2-s2203,A-mod-2,2,2203,14200,best,2,2,0
+A-mod-2-d16-k2-s2203,A-mod-2,2,2203,30000,terminal,2,1,0
+A-mod-2-d16-k2-s2237,A-mod-2,2,2237,0,initial,2,1,0
+A-mod-2-d16-k2-s2237,A-mod-2,2,2237,1800,best,2,1,0
+A-mod-2-d16-k2-s2237,A-mod-2,2,2237,30000,terminal,2,2,0
+A-mod-3-d16-k0-s2027,A-mod-3,0,2027,0,initial,3,,0
+A-mod-3-d16-k0-s2027,A-mod-3,0,2027,200,best,3,,0
+A-mod-3-d16-k0-s2027,A-mod-3,0,2027,30000,terminal,3,,0
+A-mod-3-d16-k0-s2053,A-mod-3,0,2053,0,initial,3,,0
+A-mod-3-d16-k0-s2053,A-mod-3,0,2053,400,best,3,,0
+A-mod-3-d16-k0-s2053,A-mod-3,0,2053,30000,terminal,3,,0
+A-mod-3-d16-k0-s2081,A-mod-3,0,2081,0,initial,3,,0
+A-mod-3-d16-k0-s2081,A-mod-3,0,2081,200,best,3,,0
+A-mod-3-d16-k0-s2081,A-mod-3,0,2081,30000,terminal,3,,0
+A-mod-3-d16-k0-s2111,A-mod-3,0,2111,0,initial,3,,0
+A-mod-3-d16-k0-s2111,A-mod-3,0,2111,200,best,3,,0
+A-mod-3-d16-k0-s2111,A-mod-3,0,2111,30000,terminal,3,,0
+A-mod-3-d16-k0-s2141,A-mod-3,0,2141,0,initial,3,,0
+A-mod-3-d16-k0-s2141,A-mod-3,0,2141,200,best,3,,0
+A-mod-3-d16-k0-s2141,A-mod-3,0,2141,30000,terminal,3,,0
+A-mod-3-d16-k0-s2179,A-mod-3,0,2179,0,initial,3,,0
+A-mod-3-d16-k0-s2179,A-mod-3,0,2179,200,best,3,,0
+A-mod-3-d16-k0-s2179,A-mod-3,0,2179,30000,terminal,3,,0
+A-mod-3-d16-k0-s2203,A-mod-3,0,2203,0,initial,3,,0
+A-mod-3-d16-k0-s2203,A-mod-3,0,2203,200,best,3,,0
+A-mod-3-d16-k0-s2203,A-mod-3,0,2203,30000,terminal,3,,0
+A-mod-3-d16-k0-s2237,A-mod-3,0,2237,0,initial,3,,0
+A-mod-3-d16-k0-s2237,A-mod-3,0,2237,200,best,3,,0
+A-mod-3-d16-k0-s2237,A-mod-3,0,2237,30000,terminal,3,,0
+A-mod-3-d16-k2-s2027,A-mod-3,2,2027,0,initial,3,2,0
+A-mod-3-d16-k2-s2027,A-mod-3,2,2027,200,best,3,2,1
+A-mod-3-d16-k2-s2027,A-mod-3,2,2027,30000,terminal,3,2,1
+A-mod-3-d16-k2-s2053,A-mod-3,2,2053,0,initial,3,2,0
+A-mod-3-d16-k2-s2053,A-mod-3,2,2053,400,best,3,2,0
+A-mod-3-d16-k2-s2053,A-mod-3,2,2053,30000,terminal,3,2,0
+A-mod-3-d16-k2-s2081,A-mod-3,2,2081,0,initial,3,2,0
+A-mod-3-d16-k2-s2081,A-mod-3,2,2081,200,best,3,2,0
+A-mod-3-d16-k2-s2081,A-mod-3,2,2081,30000,terminal,3,2,0
+A-mod-3-d16-k2-s2111,A-mod-3,2,2111,0,initial,3,2,0
+A-mod-3-d16-k2-s2111,A-mod-3,2,2111,200,best,3,1,0
+A-mod-3-d16-k2-s2111,A-mod-3,2,2111,30000,terminal,3,2,0
+A-mod-3-d16-k2-s2141,A-mod-3,2,2141,0,initial,3,2,0
+A-mod-3-d16-k2-s2141,A-mod-3,2,2141,200,best,3,2,0
+A-mod-3-d16-k2-s2141,A-mod-3,2,2141,30000,terminal,3,2,0
+A-mod-3-d16-k2-s2179,A-mod-3,2,2179,0,initial,3,2,0
+A-mod-3-d16-k2-s2179,A-mod-3,2,2179,400,best,3,2,0
+A-mod-3-d16-k2-s2179,A-mod-3,2,2179,30000,terminal,3,2,0
+A-mod-3-d16-k2-s2203,A-mod-3,2,2203,0,initial,3,2,0
+A-mod-3-d16-k2-s2203,A-mod-3,2,2203,200,best,3,2,0
+A-mod-3-d16-k2-s2203,A-mod-3,2,2203,30000,terminal,3,2,0
+A-mod-3-d16-k2-s2237,A-mod-3,2,2237,0,initial,3,2,0
+A-mod-3-d16-k2-s2237,A-mod-3,2,2237,200,best,3,2,0
+A-mod-3-d16-k2-s2237,A-mod-3,2,2237,30000,terminal,3,2,0
+A-add-3-d16-k0-s2027,A-add-3,0,2027,0,initial,3,,0
+A-add-3-d16-k0-s2027,A-add-3,0,2027,27600,best,3,,3
+A-add-3-d16-k0-s2027,A-add-3,0,2027,30000,terminal,3,,3
+A-add-3-d16-k0-s2053,A-add-3,0,2053,0,initial,3,,0
+A-add-3-d16-k0-s2053,A-add-3,0,2053,13000,best,3,,3
+A-add-3-d16-k0-s2053,A-add-3,0,2053,30000,terminal,3,,3
+A-add-3-d16-k0-s2081,A-add-3,0,2081,0,initial,3,,0
+A-add-3-d16-k0-s2081,A-add-3,0,2081,20200,best,3,,3
+A-add-3-d16-k0-s2081,A-add-3,0,2081,30000,terminal,3,,3
+A-add-3-d16-k0-s2111,A-add-3,0,2111,0,initial,3,,0
+A-add-3-d16-k0-s2111,A-add-3,0,2111,27000,best,3,,3
+A-add-3-d16-k0-s2111,A-add-3,0,2111,30000,terminal,3,,3
+A-add-3-d16-k0-s2141,A-add-3,0,2141,0,initial,3,,0
+A-add-3-d16-k0-s2141,A-add-3,0,2141,27200,best,3,,3
+A-add-3-d16-k0-s2141,A-add-3,0,2141,30000,terminal,3,,3
+A-add-3-d16-k0-s2179,A-add-3,0,2179,0,initial,3,,0
+A-add-3-d16-k0-s2179,A-add-3,0,2179,25600,best,3,,3
+A-add-3-d16-k0-s2179,A-add-3,0,2179,30000,terminal,3,,3
+A-add-3-d16-k0-s2203,A-add-3,0,2203,0,initial,3,,0
+A-add-3-d16-k0-s2203,A-add-3,0,2203,27600,best,3,,3
+A-add-3-d16-k0-s2203,A-add-3,0,2203,30000,terminal,3,,3
+A-add-3-d16-k0-s2237,A-add-3,0,2237,0,initial,3,,0
+A-add-3-d16-k0-s2237,A-add-3,0,2237,30000,best terminal,3,,3
+A-add-3-d16-k2-s2027,A-add-3,2,2027,0,initial,3,2,0
+A-add-3-d16-k2-s2027,A-add-3,2,2027,24400,best,3,2,3
+A-add-3-d16-k2-s2027,A-add-3,2,2027,30000,terminal,3,2,3
+A-add-3-d16-k2-s2053,A-add-3,2,2053,0,initial,3,2,0
+A-add-3-d16-k2-s2053,A-add-3,2,2053,29600,best,3,1,3
+A-add-3-d16-k2-s2053,A-add-3,2,2053,30000,terminal,3,1,3
+A-add-3-d16-k2-s2081,A-add-3,2,2081,0,initial,3,2,0
+A-add-3-d16-k2-s2081,A-add-3,2,2081,29600,best,3,2,3
+A-add-3-d16-k2-s2081,A-add-3,2,2081,30000,terminal,3,2,3
+A-add-3-d16-k2-s2111,A-add-3,2,2111,0,initial,3,2,0
+A-add-3-d16-k2-s2111,A-add-3,2,2111,30000,best terminal,3,1,3
+A-add-3-d16-k2-s2141,A-add-3,2,2141,0,initial,3,2,0
+A-add-3-d16-k2-s2141,A-add-3,2,2141,24600,best,3,2,3
+A-add-3-d16-k2-s2141,A-add-3,2,2141,30000,terminal,3,2,3
+A-add-3-d16-k2-s2179,A-add-3,2,2179,0,initial,3,2,0
+A-add-3-d16-k2-s2179,A-add-3,2,2179,24800,best,3,1,3
+A-add-3-d16-k2-s2179,A-add-3,2,2179,30000,terminal,3,1,3
+A-add-3-d16-k2-s2203,A-add-3,2,2203,0,initial,3,2,0
+A-add-3-d16-k2-s2203,A-add-3,2,2203,29600,best,3,2,3
+A-add-3-d16-k2-s2203,A-add-3,2,2203,30000,terminal,3,2,3
+A-add-3-d16-k2-s2237,A-add-3,2,2237,0,initial,3,2,0
+A-add-3-d16-k2-s2237,A-add-3,2,2237,30000,best terminal,3,2,3
